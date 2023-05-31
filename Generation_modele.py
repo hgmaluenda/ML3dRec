@@ -2,31 +2,14 @@ import numpy as np
 import matplotlib.pyplot as plt
 import uproot
 import random as rd
-
-import time
-
-
-og_file= '/home/jv275250/Code_Git/ML3dRec/maps/G2_VoxelMaxDensity_250mm_woCoordinates.root'
-
-nvx, nvy, nvz = 160,120,140
-Opacite=[]
-Opacite.append(str(og_file))
-Opa_root=uproot.open(Opacite[-1]) # FIchier chargé
-extract=np.array(Opa_root['Density'])# Passage 1,1,10000 à 100 100 
-matrice=extract.reshape(nvx, nvy, nvz, order='F')
-print(np.unique(matrice))
+import os
 
 
-
-Densite=np.unique(matrice)
-Densite_sort=Densite.sort()
-
-
-
-def chang_densite_uniforme(matrice): # PAssse les rho à une autre valeur aléatoire entre min et max 
+def chang_densite_uniforme(matrice): # Passse les rho à une autre valeur aléatoire entre min et max pour
 
     Densite=np.unique(matrice)
-    k= rd.randint(0,len(Densite)-1) # Passer à 1 si on ne veut pas prendre l'air
+    Densite=np.sort(Densite)
+    k= rd.randint(1,len(Densite)-1) # Passer à 1 si on ne veut pas prendre le premier element de la liste (0 par exemple si c'est une matrice ile)
     coeff= rd.random()
     
     min=1   #np.min(Densite)
@@ -35,147 +18,92 @@ def chang_densite_uniforme(matrice): # PAssse les rho à une autre valeur aléat
     
     Anc_rho=Densite[k]
     Nv_rho=min+(max-min)*coeff
-    matrice[matrice == Anc_rho]= 1
+    matrice[matrice == Anc_rho]= Nv_rho
     
     
-    np.delete(Densite,k)
-    np.append(Densite,Nv_rho)
-    return matrice,Nv_rho # Prend 6 secondes pour 10 itérations
-
-
-
-
-def separation_matrice_element(matrice):
-    
-    densite=np.unique(matrice)
-    matrices_separees=[]
-    
-    for k in range (len(densite)):
-        
-        matrice_temp=np.copy(matrice)
-        matrice_temp[matrice != densite[k]] = 0 #1.20479e-03 # 0 ou la densité de l'air, peu importe 
-        
-        matrices_separees.append(matrice_temp)
-        
-    return matrices_separees
-    
+    return matrice
 
 
 
     
+def translation_aleat(matrice):
     
+    Nouvellemat=np.zeros((160,120,140))
     
+    Val=np.sort(np.unique(matrice))[1]
     
-def separation_spatiale_ile(matrice):
-    
-    def dfs(matrice, x, y, z):
-        if (x < 0 or x >= len(matrice)-1 or y < 0 or y >= len(matrice[0])-1 or z < 0 or z >= len(matrice[0][0])-1 or matrice[x][y][z] == 0 or visited[x][y][z]):
-        
-            visited[x][y][z] = True
-            island.append((x, y, z))
-            dfs(matrice, x+1, y, z)
-            dfs(matrice, x-1, y, z)
-            dfs(matrice, x, y+1, z)
-            dfs(matrice, x, y-1, z)
-            dfs(matrice, x, y, z+1)
-            dfs(matrice, x, y, z-1)
-            preturn rint("dfs marche")
-        return 
+    axe=rd.randint(0,2)
+    sens=rd.choice([-1, 1])
+    Position=np.argwhere(matrice!=0)
 
+    if (len(Position)) == 0:
+        print ("Pas de changement")
+        return matrice
+    for k in range (len(Position)):
+        x,y,z=Position[k]
+        if x == 0 or x == 160 or y == 0 or y == 120 or z==0 or z==140:
+            print("Erreur indice")
+            return matrice
+        else:
+            Position[k][axe]=Position[k][axe] + sens
+            x,y,z=Position[k]
+            Nouvellemat[x,y,z]=Val
+    
+    
+    return Nouvellemat
+    
+    
+    
+    
+def reconstitution(N):
+    
+    
+    path_mat = '/home/jv275250/Code_Git/ML3dRec/composant_separes/'
+    for k in range (1e3):
+        matrice_save=np.zeros((160,120,140))
+        for files in os.listdir(path_mat):
+            matrice=np.load(path_mat+files)
             
             
-    islands=[]
-    
-    visited =[[[False for _ in range(len(matrice[0][0]))] for _ in range (len(matrice[0]))] for _ in range (len(matrice))]
-    for x in range(len(matrice)):
-        for y in range(len(matrice[0])):
-            for z in range(len(matrice[0][0])):
-                if matrice[x][y][z] ==1 and visited[x][y][z]==0:
-                    print("changement")
-                    island=[np.array((x,y,z))]
-                    dfs(island,x,y,z)
-                    islands.append(island)
+            matrice=chang_densite_uniforme(matrice)
             
-    mat_element=[]
-    
-    for island in islands:
-        min_x = min(island)
-        max_x = max(island)
-        min_y = min(island)
-        max_y = max(island)
-        min_z = min(island)
-        max_z = max(island)
+            matrice=translation_aleat(matrice)
+            
+            
+            matrice_save= matrice_save  + matrice[np.argwhere(matrice!=0 and matrice_save !=0)]
+            
+            
+           
+            
+            
         
-        
-        matrice_ile=[[[matrice[x][y][z] for k in range (min_z, max_z+1)]
-                    for j in range (min_y,max_y+1)]
-                   for i in range (min_x,max_x+1)]
-        mat_element.append(matrice_ile)
-    
-    return mat_element
-
-                
+        np.save('/home/jv275250/Code_Git/ML3dRec/matrice_reconstitue/Matrice_'+str(k),matrice_save)
                 
 
-separation_spatiale_ile(matrice)
 
+    
+    
+    
+    
 
-
-
-matrice_separees=separation_matrice_element(matrice) # trié dans l'ordre des densitées
-print(np.shape(matrice_separees))
-
-
-
-
-
-
-
-
-print(matrice)
-matrice = chang_densite_uniforme(matrice)
-print(matrice)
-
+matrice=np.load('/home/jv275250/Code_Git/ML3dRec/composant_separes/Matrice_Element_3.npy_composant_1.npy')
 print(np.unique(matrice))
+print(np.count_nonzero(matrice>1))
 
 
 
+densite=np.unique(matrice)
+densite_sort=densite.sort()
 
 
 
-matrice_rho,densite = chang_densite_uniforme(matrice)
-print(densite,matrice)
-
-
-np.save("/home/jv275250/Code_Git/ML3dRec/Nvx_densite/data", matrice_rho)
-file = open('/home/jv275250/Code_Git/ML3dRec/Nvx_densite/data.txt', 'w')
-file.write(str(densite))
-file.close()
-
-
-
-
-for i in range (len(matrice_separees)):
-    np.save("/home/jv275250/Code_Git/ML3dRec/Nvx_densite/"+str(i), matrice_separees[i])
+for k in range (100):
+    matrice=chang_densite_uniforme(matrice)
     
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+for i in range(100000):
+    matrice=translation_aleat(matrice)
+    print(np.argwhere(matrice!=0))
+    
 
 
 

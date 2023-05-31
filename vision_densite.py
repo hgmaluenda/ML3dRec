@@ -1,6 +1,6 @@
 import numpy as np
-
-
+import matplotlib.pyplot as plt
+import os 
 from Displayer import Displayer
 
 
@@ -15,6 +15,18 @@ x = x.flatten()
 y = y.flatten()
 z = z.flatten()
 
+
+
+
+def full3D(matrice):
+    fig=plt.figure()
+    x,y,z=matrice.nonzero()
+    ax = fig.add_subplot( projection='3d')
+    plt.rcParams["figure.figsize"] = [7.00, 3.50]
+    plt.rcParams["figure.autolayout"] = True
+    ax.scatter3D(x,y,z,color="r",marker='.')
+    plt.savefig('/home/jv275250/Code_Git/ML3dRec/images/_projections.pdf')
+    
 
 direction = 2 # Modifie la selection 
 
@@ -40,10 +52,45 @@ f1=Displayer('/home/jv275250/Code_Git/ML3dRec/Nvx_densite/0.npy', x, y, z, direc
 f2=Displayer('/home/jv275250/Code_Git/ML3dRec/Nvx_densite/1.npy', x, y, z, direction)
 f3=Displayer('/home/jv275250/Code_Git/ML3dRec/Nvx_densite/2.npy', x, y, z, direction)
 f4=Displayer('/home/jv275250/Code_Git/ML3dRec/Nvx_densite/3.npy', x, y, z, direction)
-f5=Displayer('/home/jv275250/Code_Git/ML3dRec/Nvx_densite/4.npy', x, y, z, direction)
+f5tete=Displayer('/home/jv275250/Code_Git/ML3dRec/Nvx_densite/4.npy', x, y, z, direction)
 
 f1.slicer_animate()
 f2.slicer_animate()
 f3.slicer_animate()
 f4.slicer_animate()
-f5.slicer_animate()
+f5tete.slicer_animate()
+
+
+print(np.load('/home/jv275250/Code_Git/ML3dRec/Nvx_densite/4.npy'))
+
+A=np.load('/home/jv275250/Code_Git/ML3dRec/elements_separes/Matrice_Element_0.npy')
+B=np.load('/home/jv275250/Code_Git/ML3dRec/elements_separes/Matrice_Element_1.npy')
+C=np.load('/home/jv275250/Code_Git/ML3dRec/elements_separes/Matrice_Element_2.npy')
+D=np.load('/home/jv275250/Code_Git/ML3dRec/elements_separes/Matrice_Element_3.npy')
+E=np.load('/home/jv275250/Code_Git/ML3dRec/elements_separes/Matrice_Element_4.npy')
+
+
+full3D(A)
+full3D(B)
+full3D(C)
+full3D(D)
+full3D(E)
+
+
+path = '/home/jv275250/Code_Git/ML3dRec/elements_separes/'
+ext = ('.npy',)
+for files in os.listdir(path):
+    if files.endswith(ext):
+        matrice_elem=np.load(path+files)
+        fig=plt.figure()
+        x,y,z=matrice_elem.nonzero()
+        ax = fig.add_subplot( projection='3d')
+        plt.rcParams["figure.figsize"] = [7.00, 3.50]
+        plt.rcParams["figure.autolayout"] = True
+        ax.scatter3D(x,y,z,color="r",marker='s')
+        plt.savefig('/home/jv275250/Code_Git/ML3dRec/images/full3d'+str(files)+'.pdf')
+    else:
+        continue
+        
+V=np.load('/home/jv275250/Code_Git/ML3dRec/composant_separes/Matrice_Element_3.npy_composant_19.npy')
+full3D(V)
