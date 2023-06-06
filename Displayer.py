@@ -242,5 +242,5 @@ class Displayer:
             os.remove(filename)
             
         imageio.mimsave('animations/slicer_'+self.name+'_dir'+str(self.direction)+'.gif', images)
-    
+        
     

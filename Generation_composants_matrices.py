@@ -3,8 +3,6 @@ import uproot
 import os
 
 
-
-
 def separation_matrice_element(matrice): # Sépare la matrice en X elements qui la constituent (air, acier....)
     
     densite=np.unique(matrice)
@@ -14,7 +12,8 @@ def separation_matrice_element(matrice): # Sépare la matrice en X elements qui 
         
         matrice_temp=np.copy(matrice)
         matrice_temp[matrice != densite[k]] = 0 #1.20479e-03 # 0 ou la densité de l'air, peu importe 
-        matrice_temp[matrice == densite[k]] = densite[k]
+        #matrice_temp[matrice == densite[k]] = densite[k]
+        matrice_temp[matrice == densite[k]] = 1
         matrices_separees.append(matrice_temp)
         
         
@@ -42,7 +41,35 @@ def separation_spatiale_ile(matrice): # A utiliser sur une matrice ile dans elem
             x, y, z = coord.pop()
             island.append((x, y, z))
 
-            neighbors = [(x + 1, y, z), (x - 1, y, z), (x, y + 1, z), (x, y - 1, z), (x, y, z + 1), (x, y, z - 1)]
+
+            neighbors = [ [x-1, y-1, z-1],
+             [x-1, y-1,z ],
+             [x-1, y-1, z+1],
+             [x-1, y, z-1],
+             [x-1,  y, z],
+             [x-1, y, z+1],
+             [x-1, y+1, z-1],
+             [x-1, y+1, z],
+             [x-1, y+1, z+1],
+             [x, y-1, z-1],
+             [x, y-1, z],
+             [x, y-1, z+1],
+             [x, y, z-1],
+             [x, y, z+1],
+             [x, y+1, z-1],
+             [x, y+1, z],
+             [x, y+1, z+1],
+             [x+1, y-1, z-1],
+             [x+1, y-1, z],
+             [x+1, y-1, z+1],
+             [x+1, y, z-1],
+             [x+1, y, z],
+             [x+1, y, z+1],
+             [x+1, y+1, z-1],
+             [x+1, y+1, z],
+             [x+1, y+1, z+1]                    ]
+                                       
+                         
             for nx, ny, nz in neighbors:
                 if 0 <= nx < len(matrice) and 0 <= ny < len(matrice[0]) and 0 <= nz < len(matrice[0][0]) and matrice[nx][ny][nz] == 1 and not visited[nx][ny][nz]:
                     coord.append((nx, ny, nz))
@@ -56,7 +83,7 @@ def separation_spatiale_ile(matrice): # A utiliser sur une matrice ile dans elem
     for x in range(len(matrice)):
         for y in range(len(matrice[0])):
             for z in range(len(matrice[0][0])):
-                if matrice[x][y][z] != 0 and not visited[x][y][z]:
+                if matrice[x][y][z] == True and not visited[x][y][z]:
                     island = dfs(matrice, x, y, z)
                     islands.append(island)
 
@@ -95,7 +122,7 @@ def enrengistre_sous_matrice():
                 continue
 
 
-og_file= '/home/jv275250/Code_Git/ML3dRec/maps/G2_VoxelMaxDensity_250mm_woCoordinates.root'
+og_file= '/home/jv275250/Code_Git/ML3dRec/maps/G2_VoxelMaxDensity_50mm_woCoordinates.root'
 
 nvx, nvy, nvz = 160,120,140
 Opacite=[]
@@ -112,8 +139,9 @@ densite_sort=densite.sort()
 
 
 matrice_séparée=separation_matrice_element(matrice) # Creer les fichiers densités et matrices de chaque element
-enrengistre_sous_matrice() # creer les matrices des composants séparés
 
+
+enrengistre_sous_matrice() # creer les matrices des composants séparés
 
 
 
