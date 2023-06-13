@@ -1,80 +1,76 @@
 import numpy as np
 import os
 import matplotlib.pyplot as plt
-import uproot as up
-from pyTomomu_Sart import Sart_py
 import random as rd
 from natsort import natsorted
+from pyTomomu_Sart import Sart_py
+from Displayer import Displayer
 
 
+def display_2(data, title):
+    plt.figure(figsize=(18, 10))
 
+    plt.subplot(231)
+    plt.subplots_adjust(bottom=0.1, left=0.01, top=0.9)
+    plt.imshow(data.sum(0).T[-1::-1], cmap='jet')  # , vmin=0, vmax=vmax)
+    plt.title('integral(X)')
 
+    plt.subplot(232)
+    plt.imshow(data.sum(1).T[-1::-1], cmap='jet')  # , vmin=0, vmax=vmax)
+    plt.title('integral(Y)')
 
-# Load the telescope map
-file = open('/home/jv275250/Code_Git/ML3dRec/maps/real_positions.txt')
+    plt.subplot(233)
+    plt.imshow(data.sum(2), cmap='jet')  # , vmin=0, vmax=vmax)
+    plt.title('integral(Z)')
 
-telescopes, positions, x, y, z, alpha, beta, gamma = [],[],[],[],[],[],[],[]
+    plt.subplot(234)
+    plt.imshow(data[80, :, :].T[-1::-1], cmap='jet')  # , vmin=0, vmax=vmax)
+    plt.title('X middle layer')
 
-head = True
-for line in file:
-    if not head:
-        name,x_,y_,z_,alpha_, beta_, gamma_, days_ = line.split(',')
-        tel, pos = name.split('_')
-        telescopes.append(tel)
-        positions.append(pos[1:])
-        x.append(float(x_))
-        y.append(float(y_))
-        z.append(float(z_))
-        alpha.append(float(alpha_))
-        beta.append(float(beta_))
-        gamma.append(float(gamma_))
-    head = False
+    plt.subplot(235)
+    plt.imshow(data[:, 60, :].T[-1::-1], cmap='jet')  # , vmin=0, vmax=vmax)
+    plt.title('Y middle layer')
 
+    plt.subplot(236)
+    plt.imshow(data[:, :, 70], cmap='jet')  # , vmin=0, vmax=vmax)
+    plt.title('Z middle layer')
 
 
 # List tomographies
 
+user_path = "/home/jv275250/Code_Git/ML3dRec/"
 
-nvx, nvy, nvz = 160,120,140
+nvx, nvy, nvz = 160, 120, 140
 nv_xyz_desc = 'nv_'+str(nvx)+'_'+str(nvy)+'_'+str(nvz)
 tomographies = []
+dossier_3Dray = user_path+'list_tomo_ray3D/'
+liste_fichier = os.listdir(dossier_3Dray)
 
-tomo_folder= '/home/jv275250/Code_Git/ML3dRec/tomographies/'
 
-dossier_3Dray='/home/jv275250/Code_Git/ML3dRec/list_tomo_ray3D/'
-liste_fichier=os.listdir(dossier_3Dray)
-fichier=rd.choice(liste_fichier)
+# Mis en random
 
-indice= 2#fichier.split("_")[1] # Permet de relier les ray3D à la matrice de Sart_1_ité
+fichier = rd.choice(liste_fichier)
 
-noms_ray3D=open(dossier_3Dray+fichier,"r").read().split("\n")
 
-for k in range (len(noms_ray3D)):
+noms_ray3D = open(dossier_3Dray+fichier, "r").read().split("\n")
+
+for k in range(len(noms_ray3D)):
     tomographies.append(noms_ray3D[k])
 tomographies.pop()
-    
-
-# Liste opacitées issues de Sart_1_ité
 
 
-opacitées=[]
-opacity_folder='/home/jv275250/Code_Git/ML3dRec/opacities/données_entrainement/'
-liste=natsorted(np.array(os.listdir(opacity_folder))) # Permet de synchroniser les matrices et les entrées tomo pour plus tard.
-
-for p in range (len(liste)):
-    
-    if liste[p].split("_")[-3]== str(indice):
-        
-        
-        opacitées.append(opacity_folder+liste[p])
+# Liste opacitees issues de Sart_1_ite
 
 
+opacitees = []
+opacity_folder = user_path+'opacities/'
+# Permet de synchroniser les matrices et les entrees tomo pour plus tard.
+liste = natsorted(np.array(os.listdir(opacity_folder)))
 
-conca=[]
-for i in range (len(opacitées)):
-    conca.append(np.load(opacitées[i]).flatten("F"))
-opacité=np.concatenate(conca)
-
+# Rajouter CD sur lesquelles prendre
+index = int(fichier.split("_")[1])
+matrix_used = int(fichier.split("_")[3])
+opacite = np.load(opacity_folder+liste[index])
 
 
 # Create Sart object
@@ -82,9 +78,7 @@ sart = Sart_py()
 
 sart.verbose = 1
 sart.tomographies = tomographies
-sart.store_iteration_opacities=1
-
-sart.iterations = 1
+sart.iterations = 75
 
 
 sart.nvx = nvx
@@ -95,48 +89,84 @@ sart.nyr = [1] * len(tomographies)
 sart.nttr = [100] * len(tomographies)
 sart.ntpr = [100] * len(tomographies)
 sart.learning_rate_mode = 1
-sart.learning_rate_init = 500
-sart.learning_rate_multiplier = 1
+sart.learning_rate_init = 750
+sart.learning_rate_multiplier = 0.967441  # 1
 sart.max_coeff_divisor = 1000
 
 
-sart.extract_opacity = 1
-sart.extract_opacity_error = 0
-
 sart.hamming_window_norm_mode = 1
 sart.ray_length_norm_mode = 0
-sart.ray_cumul_norm_mode = 1
+sart.ray_cumul_norm_mode = 0
+sart.muon_flux_norm_mode = 0
 
-folder = '/home/jv275250/Code_Git/ML3dRec/densities/sortie_Sart_RN'
+
+folder = user_path+'sortie_sart_rn/'
 title = 'sart' +\
-    '_h'+str(sart.hamming_window_norm_mode)+\
-    '_rl'+str(sart.ray_length_norm_mode)+\
-    '_rc'+str(sart.ray_cumul_norm_mode)+\
-    '_p'+str(len(tomographies))+\
-    '_i'+str(sart.iterations)+\
-    '_lri'+str(sart.learning_rate_init)+\
+    '_h'+str(sart.hamming_window_norm_mode) +\
+    '_rl'+str(sart.ray_length_norm_mode) +\
+    '_rc'+str(sart.ray_cumul_norm_mode) +\
+    '_p'+str(len(tomographies)) +\
+    '_i'+str(sart.iterations) +\
+    '_lri'+str(sart.learning_rate_init) +\
     '_lrm'+str(sart.learning_rate_multiplier)
-
-sart.output_filename = folder + title + '.root'
 
 sart.count_coefficient()
 sart.read_files()
-sart.opacity= np.load('op.npy')     #opacité
-
-1/0
-op = sart.opacity
-stop = sart.stored_opacities
-
-plt.matshow(sart.opacity[:10000].reshape((100,100),order='F'))
-plt.matshow(sart.stored_opacities[:10000].reshape((100,100),order='F'))
+sart.opacity_target = opacite
+sart.muon_flux = np.ones_like(sart.opacity_target)
 
 
-sart.iterate(5)#sart.iterations)
-sart.save()
+sart.iterate_b(75)  # sart.iterations)
+
 
 D = sart.density.reshape((nvx, nvy, nvz), order='F')
+np.save(user_path+'output_sart_rn/Output_' +
+        str(index)+'_Matrice_'+str(matrix_used), D)
 
 
-# np.save(folder+title+'.npy',D)
-# print('saved :',folder+title+'.npy')
+display_2(D, title)
 
+1/0
+
+
+D = sart.delta_density.reshape((nvx, nvy, nvz), order='F')
+
+
+display_2(D, title)
+
+print(fichier)
+print(liste[index])
+
+# To see the output with slicer and projections from displayer
+
+
+plt.matshow(sart.opacity_target.reshape(
+    (-1, 10000)).reshape((-1, 100, 100), order='F').reshape((-1, 100)))
+plt.matshow(sart.opacity_projected.reshape(
+    (-1, 10000)).reshape((-1, 100, 100), order='F').reshape((-1, 100)))
+plt.matshow(sart.opacity_error.reshape(
+    (-1, 10000)).reshape((-1, 100, 100), order='F').reshape((-1, 100)))
+plt.matshow(sart.muon_flux.reshape(
+    (-1, 10000)).reshape((-1, 100, 100), order='F').reshape((-1, 100)))
+
+
+space_x_resolution = [-20, 20, 160]
+space_y_resolution = [-15, 15, 120]
+space_z_resolution = [0, 35, 140]
+xAxis = np.linspace(
+    space_x_resolution[0], space_x_resolution[1], space_x_resolution[2])
+yAxis = np.linspace(
+    space_y_resolution[0], space_y_resolution[1], space_y_resolution[2])
+zAxis = np.linspace(
+    space_z_resolution[0], space_z_resolution[1], space_z_resolution[2])
+y, x, z = np.meshgrid(yAxis, xAxis, zAxis)
+x = x.flatten()
+y = y.flatten()
+z = z.flatten()
+direction = 2
+
+
+matrice = Displayer(user_path+'densities/sortie_sart_rn/Output_' +
+                    str(index)+'_Matrice_'+str(matrix_used), x, y, z, direction)
+matrice.slicer()
+matrice.projections()
