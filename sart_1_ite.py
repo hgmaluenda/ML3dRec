@@ -30,7 +30,7 @@ class Sart_1ite:
         dossier_ray = path_min + 'list_tomo_ray3D'
         liste_tomo = os.listdir(dossier_ray)
 
-        lim_tomography = 15
+        lim_tomography = 12 # len(liste_tomo)
 
         for file in liste_folder:
 
@@ -41,7 +41,7 @@ class Sart_1ite:
             if len(tomographies) == lim_tomography:  # Once the limit has been reached
                 for name in liste_tomo:
 
-                    if int(name.split("_")[1][0]) >= self.indice:
+                    if int(name.split("_")[1]) >= self.indice:
                         self.indice = int(name.split("_")[1])+1
 
         self.copy_tomo = copy.deepcopy(tomographies)
@@ -60,6 +60,13 @@ class Sart_1ite:
         self.model_density = model_density
 
     def launch(self):
+        
+        
+        np.savetxt(path_min+"list_tomo_ray3D/tomography_"+str(self.indice)+"_matrice_"+str(self.matrix_used)+"_telescope.txt",
+                   np.array((2,3)), fmt='%s')
+        
+        np.save(path_min+"opacities/"+'tomography_'+str(self.indice)+"_matrix_" +
+                str(self.matrix_used)+'_.npy', np.array((2,3)))
 
         sart = Sart_py()
 

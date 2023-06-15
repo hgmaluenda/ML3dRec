@@ -54,18 +54,26 @@ class Generation_modele:
 
             return nouvellemat
 
-        N = self.N
         path_mat = user_path+'composant_separes/'
-        list_for_index = os.listdir(user_path+'new_matrix/')
-        if len(list_for_index) != 0:
-            index = int(natsorted(list_for_index)
-                        [-1].split("_")[1].split(".")[0])
-        else:
-            index = 0
 
-        for k in range(N):
+
+        for k in range(self.N):
+            
+            list_for_index = os.listdir(user_path+'new_matrix/')
+
+            print("Hello")
+            if len(list_for_index) != 0:
+                index = int(natsorted(list_for_index)
+                            [-1].split("_")[1].split(".")[0]) + 1
+            else:
+                index = 0
+            print(index)
+            
 
             matrix_save = np.zeros((160, 120, 140))
+            
+            np.save(
+                user_path+'new_matrix/matrice_'+str(index)+".npy", matrix_save)
 
             liste = os.listdir(path_mat)
             rd.shuffle(liste)
@@ -87,10 +95,10 @@ class Generation_modele:
             # Remplit le vide par de l'air
             matrix_save[matrix_save == 0] = 0.00120479
             np.save(
-                user_path+'new_matrix/matrice_'+str(k+index)+".npy", matrix_save)
+                user_path+'new_matrix/matrice_'+str(index)+".npy", matrix_save)
+            print("Fini")
 
-
-Generation_new_matrix = Generation_modele(100)
+Generation_new_matrix = Generation_modele(3)
 Generation_new_matrix.reconstitution()
 
 
