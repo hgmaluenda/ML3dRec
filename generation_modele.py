@@ -73,7 +73,7 @@ class Generation_modele:
             matrix_save = np.zeros((160, 120, 140))
             
             np.save(
-                user_path+'new_matrix/matrice_'+str(index)+".npy", matrix_save)
+                user_path+'new_matrix/matrice_'+str(index)+"_.npy", matrix_save)
 
             liste = os.listdir(path_mat)
             rd.shuffle(liste)
@@ -95,10 +95,10 @@ class Generation_modele:
             # Remplit le vide par de l'air
             matrix_save[matrix_save == 0] = 0.00120479
             np.save(
-                user_path+'new_matrix/matrice_'+str(index)+".npy", matrix_save)
+                user_path+'new_matrix/matrice_'+str(index)+"_.npy", matrix_save)
             print("Fini")
 
-Generation_new_matrix = Generation_modele(3)
+Generation_new_matrix = Generation_modele(50)
 Generation_new_matrix.reconstitution()
 
 

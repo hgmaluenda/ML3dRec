@@ -68,7 +68,7 @@ class Sart_rn:
 
         # Rajouter CD sur lesquelles prendre
         index = int(self.fichier.split("_")[1])
-        matrix_used = int(self.fichier.split("_")[3][0])
+        matrix_used = int(self.fichier.split("_")[3])
         opacite = np.load(opacity_folder+liste[index])
 
         self.opacite = opacite
@@ -119,7 +119,7 @@ class Sart_rn:
 
         D = sart.density.reshape((self.nvx, self.nvy, self.nvz), order='F')
         np.save(user_path+'output_sart_rn/Output_' +
-                str(self.index)+'_Matrice_'+str(self.matrix_used), D)
+                str(self.index)+'_Matrice_'+str(self.matrix_used)+".npy", D)
 
         display_2(D, title)
 

@@ -52,7 +52,7 @@ class Sart_1ite:
         path_density = path_min + 'new_matrix/'
         liste_density = os.listdir(path_density)
         density_picked = rd.choice(liste_density)
-        matrix_used = density_picked.split("_")[1][:3]
+        matrix_used = density_picked.split("_")[1] # à modifier pour ne recuperer que les valeurs int
         model_density = np.load(path_density + density_picked)
         model_density = model_density.flatten(order='F')
 
@@ -61,12 +61,11 @@ class Sart_1ite:
 
     def launch(self):
         
+        # np.savetxt(path_min+"list_tomo_ray3D/tomography_"+str(self.indice)+"_matrice_"+str(self.matrix_used)+"_telescope.txt",
+        #            np.array((2,3)), fmt='%s')
         
-        np.savetxt(path_min+"list_tomo_ray3D/tomography_"+str(self.indice)+"_matrice_"+str(self.matrix_used)+"_telescope.txt",
-                   np.array((2,3)), fmt='%s')
-        
-        np.save(path_min+"opacities/"+'tomography_'+str(self.indice)+"_matrix_" +
-                str(self.matrix_used)+'_.npy', np.array((2,3)))
+        # np.save(path_min+"opacities/"+'tomography_'+str(self.indice)+"_matrix_" +
+        #         str(self.matrix_used)+'_.npy', np.array((2,3)))
 
         sart = Sart_py()
 
@@ -86,8 +85,8 @@ class Sart_1ite:
 
         sart.project()
 
-        plt.matshow(sart.opacity_projected.reshape(
-            (-1, 10000)).reshape((-1, 100, 100), order='F').reshape((-1, 100)))
+        # plt.matshow(sart.opacity_projected.reshape(
+        #     (-1, 10000)).reshape((-1, 100, 100), order='F').reshape((-1, 100)))
 
         np.save(path_min+"opacities/"+'tomography_'+str(self.indice)+"_matrix_" +
                 str(self.matrix_used)+'_.npy', sart.opacity_projected)
