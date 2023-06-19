@@ -89,7 +89,7 @@ for k in range (len(noms_ray3D)):
     tomographies.append(noms_ray3D[k])
 tomographies.pop()
     
-
+# tomographies = tomographies
 
 # Create Sart object
 sart = Sart_py()
@@ -109,8 +109,8 @@ sart.nyr = [1] * len(tomographies)
 sart.nttr = [100] * len(tomographies)
 sart.ntpr = [100] * len(tomographies)
 sart.learning_rate_mode = 1
-sart.learning_rate_init = 500
-sart.learning_rate_multiplier = 1
+sart.learning_rate_init = 750
+sart.learning_rate_multiplier = round(np.exp(-np.log(sart.learning_rate_init)/sart.iterations),6)
 sart.max_coeff_divisor = 1000
 
 
@@ -133,18 +133,30 @@ title = 'sart' +\
 sart.output_filename = folder + title + '.root'
 
 sart.count_coefficient()
+
 sart.read_files()
+
+
+
 sart.opacity_target= np.load('opacities.npy')
 sart.muon_flux = np.ones_like(sart.opacity_target)
 
 
-
 import time
-t0 = time.time()
-sart.iterate_b(5)
-t1 = time.time()
 
+t0 = time.time()
+sart.iterate_b(10)
+t1 = time.time()
 print(t1-t0)
+# 50.0504310131073
+# 49.926684617996216
+
+# t0 = time.time()
+# sart.iterate(100)
+# t1 = time.time()
+# print(t1-t0)
+# 45.08995842933655
+# 45.14993739128113
 
 D = sart.density.reshape((nvx, nvy, nvz), order='F')
 
@@ -152,6 +164,7 @@ D = sart.density.reshape((nvx, nvy, nvz), order='F')
 display_2(D, title)
 
 
+1/0
 D = sart.delta_density.reshape((nvx, nvy, nvz), order='F')
 
 

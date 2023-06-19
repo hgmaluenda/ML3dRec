@@ -80,92 +80,56 @@ x = layers.Dense(latent_dim, activation="relu")(x)
 x = layers.Dense(lowest_struct.shape[1]*lowest_struct.shape[2]*lowest_struct.shape[3]*lowest_struct.shape[4], activation="relu")(x)
 x = layers.Reshape((lowest_struct.shape[1],lowest_struct.shape[2],lowest_struct.shape[3], lowest_struct.shape[4]))(x)
 x = layers.UpSampling3D(size=5)(x)
-x = layers.Conv3DTranspose(64, 3, activation="relu", strides=1, padding="same")(x)
-x = layers.UpSampling3D(size=2)(x)
+x = layers.Conv3DTranspose(32, 3, activation="relu", strides=1, padding="same")(x)
 x = layers.Conv3DTranspose(32, 3, activation="relu", strides=1, padding="same")(x)
 x = layers.UpSampling3D(size=2)(x)
 x = layers.Conv3DTranspose(16, 3, activation="relu", strides=1, padding="same")(x)
+x = layers.Conv3DTranspose(16, 3, activation="relu", strides=1, padding="same")(x)
 x = layers.UpSampling3D(size=2)(x)
-x = layers.Conv3DTranspose(8, 4, activation="relu", strides=1, padding="same")(x)
+x = layers.Conv3DTranspose(8, 3, activation="relu", strides=1, padding="same")(x)
+x = layers.Conv3DTranspose(8, 3, activation="relu", strides=1, padding="same")(x)
 x = layers.UpSampling3D(size=2)(x)
-x = layers.Conv3DTranspose(4, 5, activation="relu", strides=1, padding="same")(x)
-decoder_outputs = layers.Conv3DTranspose(1, 3, activation="sigmoid", padding="same")(x)
+x = layers.Conv3DTranspose(4, 4, activation="relu", strides=1, padding="same")(x)
+x = layers.Conv3DTranspose(4, 4, activation="relu", strides=1, padding="same")(x)
+x = layers.UpSampling3D(size=2)(x)
+x = layers.Conv3DTranspose(2, 5, activation="relu", strides=1, padding="same")(x)
+x = layers.Conv3DTranspose(2, 5, activation="relu", strides=1, padding="same")(x)
+
+x = layers.Conv3DTranspose(1, 5, activation="sigmoid", padding="same")(x)
+decoder_outputs = x
 decoder = keras.Model(latent_inputs, decoder_outputs, name="decoder")
 decoder.summary()
 
 
+1/0
 
+# decoder_out = keras.Input(shape=(160,160,160,1))
+# x = layers.Conv3DTranspose(2,3, activation='relu', padding="same", use_bias=False)(decoder_out)
+# x = layers.Conv3DTranspose(4,3, activation='relu', padding="same")(x)
+# x = layers.Conv3DTranspose(8,3, activation='relu', padding="same")(x)
+# # x = layers.Conv3D(16,3, activation='relu', padding="same")(x)
+# # x = layers.Conv3D(4,3, activation='relu', padding="same")(x)
+# x = layers.Conv3DTranspose(1,3, activation='sigmoid', padding="same", use_bias=False)(x)
 
-
-# encoder_inputs = keras.Input(shape=(160,160,160,1))
-# # x = layers.Reshape((None,160,160,160,1))
-# x = layers.Conv3D(4, 5, activation="relu", strides=1, padding="same")(encoder_inputs)
-# x = layers.MaxPooling3D(pool_size=2)(x)
-# x = layers.Conv3D(8, 4, activation="relu", strides=1, padding="same")(x)
-# x = layers.MaxPooling3D(pool_size=2)(x)
-# x = layers.Conv3D(16, 3, activation="relu", strides=1, padding="same")(x)
-# x = layers.MaxPooling3D(pool_size=2)(x)
-# x = layers.Conv3D(32, 3, activation="relu", strides=1, padding="same")(x)
-# x = layers.MaxPooling3D(pool_size=2)(x)
-# x = layers.Conv3D(64, 3, activation="relu", strides=1, padding="same")(x)
-# x = layers.MaxPooling3D(pool_size=2)(x)
-# x = layers.Conv3D(2, 3, activation="relu", strides=1, padding="same")(x)
-# lowest_struct = x
-# # x = layers.Flatten()(x)
-# # x = layers.Dense(64, activation="relu")(x)
-
-# latent_dim = lowest_struct.shape[1]*lowest_struct.shape[2]*lowest_struct.shape[3]#*lowest_struct.shape[4]
-
-
-# # z_mean = layers.Dense(latent_dim, name="z_mean")(x)
-# # z_log_var = layers.Dense(latent_dim, name="z_log_var")(x)
-
-# # latent_dim = 
-
-# z_mean_channel = layers.Lambda(lambda x : x[:,:,:,:,0], name="z_mean_channel" )(x)
-# z_log_var_channel = layers.Lambda(lambda x : x[:,:,:,:,1], name="z_log_var_channel" )(x)
-
-# z_mean_channel = layers.Flatten()(z_mean_channel)
-# z_log_var_channel = layers.Flatten()(z_log_var_channel)
-
-# z_mean = layers.Dense(latent_dim, name="z_mean")(z_mean_channel)
-# z_log_var = layers.Dense(latent_dim, name="z_log_var")(z_log_var_channel)
-
-# z = Sampling()([z_mean, z_log_var])
-# encoder = keras.Model(encoder_inputs, [z_mean, z_log_var, z], name="encoder")
-# encoder.summary()
-
-
-
-# latent_inputs = keras.Input(shape=(latent_dim))
-# x = layers.Dense(latent_dim, activation="relu")(latent_inputs)
-# x = layers.Reshape((lowest_struct.shape[1],lowest_struct.shape[2],lowest_struct.shape[3], 1))(latent_inputs)
-# x = layers.UpSampling3D(size=2)(x)
-# x = layers.Conv3DTranspose(64, 3, activation="relu", strides=1, padding="same")(x)
-# x = layers.UpSampling3D(size=2)(x)
-# x = layers.Conv3DTranspose(32, 3, activation="relu", strides=1, padding="same")(x)
-# x = layers.UpSampling3D(size=2)(x)
-# x = layers.Conv3DTranspose(16, 3, activation="relu", strides=1, padding="same")(x)
-# x = layers.UpSampling3D(size=2)(x)
-# x = layers.Conv3DTranspose(8, 4, activation="relu", strides=1, padding="same")(x)
-# x = layers.UpSampling3D(size=2)(x)
-# x = layers.Conv3DTranspose(4, 5, activation="relu", strides=1, padding="same")(x)
-# decoder_outputs = layers.Conv3DTranspose(1, 3, activation="sigmoid", padding="same")(x)
-# decoder = keras.Model(latent_inputs, decoder_outputs, name="decoder")
-# decoder.summary()
+# denoiser = keras.Model(decoder_out, x, name='denoiser')
+# denoiser.summary()
 
 
 
 
 class VAE(keras.Model):
-    def __init__(self, encoder, decoder, **kwargs):
+    def __init__(self, encoder, decoder, denoiser, **kwargs):
         super().__init__(**kwargs)
         self.encoder = encoder
         self.decoder = decoder
+        # self.denoiser = denoiser
         self.total_loss_tracker = keras.metrics.Mean(name="total_loss")
         self.reconstruction_loss_tracker = keras.metrics.Mean(
             name="reconstruction_loss"
         )
+        # self.denoiser_loss_tracker = keras.metrics.Mean(
+        #     name="denoiser_loss"
+        # )
         self.kl_loss_tracker = keras.metrics.Mean(name="kl_loss")
         self.mass_loss_tracker = keras.metrics.Mean(name="mass_loss")
 
@@ -174,6 +138,7 @@ class VAE(keras.Model):
         return [
             self.total_loss_tracker,
             self.reconstruction_loss_tracker,
+            # self.denoiser_loss_tracker,
             self.kl_loss_tracker,
             self.mass_loss_tracker,
         ]
@@ -182,16 +147,22 @@ class VAE(keras.Model):
         with tf.GradientTape() as tape:
             z_mean, z_log_var, z = self.encoder(data)
             reconstruction = self.decoder(z)
+            # denoised = self.denoiser(reconstruction)
             reconstruction_loss = tf.reduce_mean(
                 tf.reduce_sum(
                     keras.losses.mean_squared_error(data, reconstruction), axis=(1,2,3)
                 )
             )
+            # denoise_loss = tf.reduce_mean(
+            #     tf.reduce_sum(
+            #         keras.losses.mean_squared_error(data, denoised), axis=(1,2,3)
+            #     )
+            # )
             kl_loss = -0.5 * (1 + z_log_var - tf.square(z_mean) - tf.exp(z_log_var))
             kl_loss = tf.reduce_mean(tf.reduce_sum(kl_loss, axis=1))
-            mass_loss = 1/tf.math.reduce_std(reconstruction)#tf.sqrt(tf.abs(tf.reduce_sum(reconstruction) - tf.reduce_sum(data)))
+            mass_loss = (1/tf.math.reduce_std(reconstruction))**2#tf.sqrt(tf.abs(tf.reduce_sum(reconstruction) - tf.reduce_sum(data)))
             
-            total_loss = reconstruction_loss + mass_loss + kl_loss
+            total_loss =  reconstruction_loss + mass_loss + kl_loss
             
         grads = tape.gradient(total_loss, self.trainable_weights)
         self.optimizer.apply_gradients(zip(grads, self.trainable_weights))
@@ -199,9 +170,11 @@ class VAE(keras.Model):
         self.reconstruction_loss_tracker.update_state(reconstruction_loss)
         self.kl_loss_tracker.update_state(kl_loss)
         self.mass_loss_tracker.update_state(mass_loss)
+        # self.denoiser_loss_tracker(denoise_loss)
         return {
             "loss": self.total_loss_tracker.result(),
             "reconstruction_loss": self.reconstruction_loss_tracker.result(),
+            # "denoise_loss": self.denoiser_loss_tracker.result(),
             "kl_loss": self.kl_loss_tracker.result(),
             "mass_loss": self.mass_loss_tracker.result()
         }
@@ -336,8 +309,47 @@ x =x /10
 #     # mnist_digits = np.concatenate([x_train, x_test], axis=0)
 #     mnist_digits = np.expand_dims(mnist_digits, -1).astype("float32") / 255
 
-vae = VAE(encoder, decoder)
+vae = VAE(encoder, decoder, denoiser)
 vae.compile(optimizer=keras.optimizers.Adam(learning_rate=0.0001, clipvalue=1e-5, clipnorm=1e-5), run_eagerly=False)
+
+
+
+print('encoder')
+f = open('vae_encoder_v2.weights.json')
+data = json.load(f)
+labels = list(data)
+for i, layer in enumerate(vae.encoder.layers):
+    layer.trainable = False
+    try:
+        print(layer.output_shape, len(data[labels[i]]), data[labels[i]].shape)
+    except:
+        print(layer.output_shape, len(data[labels[i]]))
+    if hasattr(layer,'use_bias') and layer.use_bias:
+        layer.set_weights((np.array(data[labels[i]][0]), np.array(data[labels[i]][1])))
+    else:
+        layer.set_weights(np.array(data[labels[i]]))
+    
+print('decoder')            
+f = open('vae_decoder_v2.weights.json')
+data = json.load(f)
+labels = list(data)
+for i, layer in enumerate(vae.decoder.layers):
+    layer.trainable = False
+    try:
+        print(layer.output_shape, len(data[labels[i]]), data[labels[i]].shape)
+    except:
+        print(layer.output_shape, len(data[labels[i]]))
+    if hasattr(layer,'use_bias') and layer.use_bias:
+        layer.set_weights((np.array(data[labels[i]][0]), np.array(data[labels[i]][1])))
+    else:
+        layer.set_weights(np.array(data[labels[i]]))
+
+
+vae.encoder.trainable = False
+vae.decoder.trainable = False
+
+
+
 
 # vae.summary()
 
@@ -355,11 +367,16 @@ grid_y = np.linspace(-scale, scale, n)[::-1]
 # projection(x[0,:,:,:], x_decoded[0,:,:,:,0], 'train_epoch'+str(0), close=True)
 
 
-def plot_result(input_matrix, title ,close=False):
+def plot_result(input_matrix, title ,close=False, denoise=False):
     z_sample = vae.encoder(input_matrix.reshape(1,160,160,160,1))[-1].numpy()
     x_decoded = vae.decoder.predict(z_sample, verbose=0)
+    if denoise:
+        dn = vae.denoiser.predict(x_decoded, verbose=0)
+        projection(input_matrix, dn[0,:,:,:,0], title+'_dn', close=close)
     projection(input_matrix, x_decoded[0,:,:,:,0], title, close=close)
-    
+
+   
+
 
 loss_hist = []
 for epoch in range(epochs):
@@ -370,7 +387,7 @@ for epoch in range(epochs):
     if epoch%1==0:
         plot_result(x[-1], 'matrix_99', close=True)
         
-        plot_result(x[0], 'matrix_0', close=True)
+        plot_result(x[0], 'matrix_0', close=True, denoise=True)
         plot_result(x[1], 'matrix_1', close=True)
         
         plt.plot(np.array(loss_hist))

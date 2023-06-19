@@ -33,81 +33,91 @@ for line in file:
 # List tomographies
 nvx, nvy, nvz = 160,120,140
 nv_xyz_desc = 'nv_'+str(nvx)+'_'+str(nvy)+'_'+str(nvz)
-tomographies = []
+
 tomo_folder = '/home/bl268739/Documents/ML3dRec/tomographies/'
-liste_fichier=os.listdir(tomo_folder)
-rd.shuffle(liste_fichier)
 
-
-indice=0
-ité=0
-
-ray_folder='/home/bl268739/Documents/ML3dRec/list_tomo_ray3D'
-
-dossier_ray='/home/bl268739/Documents/ML3dRec/list_tomo_ray3D'
-liste_tomo=os.listdir(dossier_ray)
-for file in liste_fichier:
-    
-    
-   if len(tomographies)< 6: # 6 par sécurité 
-
-          if not '.png' in file  and nv_xyz_desc in file:
-              tomographies.append(tomo_folder+file)
-   if len(tomographies) == 6:
-          for name in liste_tomo:
-              
-             if int(name.split("_")[1]) >= indice:
-                 indice=int(name.split("_")[1])+1
-             
-
-          indice=0
-          np.savetxt("/home/bl268739/Documents/ML3dRec/list_tomo_ray3D/Tomography_"+str(indice)+"_utilisée.txt", np.array(tomographies),fmt='%s')
-         
-
-          
-          
-         
-          
-# Load the map
-
-
-chemin_densité='/home/bl268739/Documents/ML3dRec/matrice_reconstitue/'
-liste_densité=os.listdir(chemin_densité)
-densité_picked=rd.choice(liste_densité)
-
-
-
-model_density=np.load(chemin_densité +densité_picked  ) # Changer le nom de la matrice pour changer la densité de chaque element
-model_density=model_density.flatten(order='F')
-
-
-
-
-
-# Create Sart object
 sart = Sart_py()
+sart.verbose=0
 
-sart.tomographies = tomographies
 sart.nvx = nvx
 sart.nvy = nvy
 sart.nvz = nvz
-sart.nxr = [1] * len(tomographies)
-sart.nyr = [1] * len(tomographies)
-sart.nttr = [100] * len(tomographies)
-sart.ntpr = [100] * len(tomographies)
-sart.count_coefficient()
-sart.read_files()
-sart.project()
 
+for i in range(20):
+    tomographies = []
+    liste_fichier=os.listdir(tomo_folder)
+    rd.shuffle(liste_fichier)
+    
+    
+    indice=0
+    ité=0
+    
+    ray_folder='/home/bl268739/Documents/ML3dRec/list_tomo_ray3D'
+    
+    dossier_ray='/home/bl268739/Documents/ML3dRec/list_tomo_ray3D'
+    liste_tomo=os.listdir(dossier_ray)
+    for file in liste_fichier:
+        
+        
+       if len(tomographies)< 6: # 6 par sécurité 
+    
+              if not '.png' in file  and nv_xyz_desc in file:
+                  tomographies.append(tomo_folder+file)
+       if len(tomographies) == 6:
+              for name in liste_tomo:
+                  
+                 if int(name.split("_")[1]) >= indice:
+                     indice=int(name.split("_")[1])+1
+                 
+    
+              indice=0
+              np.savetxt("/home/bl268739/Documents/ML3dRec/list_tomo_ray3D/Tomography_"+str(indice)+"_utilisée.txt", np.array(tomographies),fmt='%s')
+             
+    
+              
+    
+             
+              
+    # Load the map
+    
+    
+    chemin_densité='/home/bl268739/Documents/ML3dRec/matrice_reconstitue/'
+    liste_densité=os.listdir(chemin_densité)
+    densité_picked=rd.choice(liste_densité)
+    
+    
+    
+    model_density=np.load(chemin_densité +densité_picked  ) # Changer le nom de la matrice pour changer la densité de chaque element
+    model_density=model_density.flatten(order='F')
+    
+    
+    
+    
+    print('sart')
+    # Create Sart object
+    
+    sart.tomographies = tomographies
+    
+    sart.nxr = [1] * len(tomographies)
+    sart.nyr = [1] * len(tomographies)
+    sart.nttr = [100] * len(tomographies)
+    sart.ntpr = [100] * len(tomographies)
+    sart.count_coefficient()
+    print('read files')
+    sart.read_files()
+    
+    print('project')
+    
+    
+    
+    sart.density = model_density
+    
+    
+    sart.project()
+    
+    print('save')
+    np.save('/home/bl268739/Documents/muographyDiffusion/opacities_TEST_'+densité_picked+'.npy', sart.opacity_projected)
 
-sart.density = model_density
-
-
-sart.project()
-
-
-np.save('opacities.npy', sart.opacity_projected)
-
-plt.matshow(sart.opacity_projected.reshape((-1,10000)).reshape((-1,100,100),order='F').reshape((-1,100)))
+# plt.matshow(sart.opacity_projected.reshape((-1,10000)).reshape((-1,100,100),order='F').reshape((-1,100)))
 
 
