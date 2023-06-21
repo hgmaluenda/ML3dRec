@@ -1,12 +1,13 @@
+from Displayer import Displayer
 import numpy as np
 import matplotlib.pyplot as plt
 import os
 from natsort import natsorted
-
+import random
+import tensorflow as tf
 
 from keras.models import Sequential
 from keras.layers import Conv3D
-import keras
 from keras.callbacks import ModelCheckpoint
 from keras.callbacks import EarlyStopping
 from sklearn.model_selection import train_test_split
@@ -28,29 +29,30 @@ matrix_og_density = natsorted(matrix_og_density)
 X, Y = [], []
 
 
-input_shape = (nx, ny, nz, 1)
-output_shape = (nx, ny, nz, 1)
+ML3Drec_path = '/home/jv275250/Code_Git/ML3dRec/'
 
 
-for k in range (50):  # (len(output_sart_rn)):
+def generator():
 
-    matrix = int(output_sart_rn[k].split(".npy")[0].split("_")[-1])
+    liste = os.listdir(ML3Drec_path+'output_sart_rn')
+    liste_matrix = natsorted(os.listdir(ML3Drec_path+'new_matrix'))
+    long = len(liste)
+    i = 0
+    while i < long:
+        k = random.choice(liste)
+        X = np.load((ML3Drec_path+'output_sart_rn/'+k)) / 10
+        matrix_used = k.split(".")[0].split("_")[-1]
+        Y = np.load(ML3Drec_path+'new_matrix/' +
+                    liste_matrix[int(matrix_used)]) / 10
+        i = i+1
+        yield X, Y
 
-    X.append(np.load(user_path+"output_sart_rn/"+output_sart_rn[k]))
 
-    Y.append(np.load(user_path+"new_matrix/"+matrix_og_density[matrix]))
+ds_gen = tf.data.Dataset.from_generator(generator, output_types=(
+    tf.float32, tf.float32), output_shapes=([160, 120, 140], [160, 120, 140]))
+# for gen_batch in ds_gen.repeat().batch(50).take(1):
+#   print(gen_batch)
 
-X = np.array(X)
-Y = np.array(Y)
-X = np.expand_dims(X, 4)
-Y = np.expand_dims(Y, 4)
-
-
-X_train, X_test, Y_train, Y_test = train_test_split(
-    X, Y, test_size=0.3, random_state=42)
-
-del X
-del Y
 
 #######################################
 
@@ -63,7 +65,7 @@ model.add(Conv3D(3, (5), padding='same', input_shape=(
 model.add(Conv3D(6, (5), padding='same', activation='relu'))
 model.add(Conv3D(12, (5), padding='same', activation='relu'))
 model.add(Conv3D(24, (5), padding='same', activation='relu'))
-model.add(Conv3D(1, (5), padding='same', activation='relu'))
+model.add(Conv3D(1, (5), padding='same', activation='sigmoid'))
 
 
 model.build()
@@ -75,29 +77,34 @@ model.summary()
 # Training parameters
 
 
-model.compile(optimizer=Adam(lr=0.01, decay=0.1),
+model.compile(optimizer=Adam(lr=0.0001),
               loss=MSE)
 
 
 early = EarlyStopping(patience=5)
 
-epochs = 25
-history = model.fit(X_train, Y_train, epochs=epochs, shuffle=True, verbose=2,
-                    callbacks=[early], validation_split=0.3, batch_size=2)
+
+dataset = ds_gen.repeat().batch(18)
 
 
-# plt.plot(history.history['acc'])
-# plt.plot(history.history['val_acc'])
-# plt.title('model accuracy')
-# plt.ylabel('accuracy')
-# plt.xlabel('epoch')
-# plt.legend(['train', 'validation'], loc='upper left')
-# plt.show()
+history = model.fit(dataset,  epochs=25, shuffle=True, verbose=1,
+                    callbacks=[early], steps_per_epoch=6,)  # batch_size=1  )
 
 
-# "Loss"
+# matrice1 = np.reshape(X_train[k], (nx, ny, nz))
+# np.save(user_path+"output_nn/"+"matrice_entree_"+str(k), matrice1)
+
+
+# matrice2 = np.reshape(Y_train[k], (nx, ny, nz))
+# np.save(user_path+"output_nn/"+"matrice_sortie_voulue_"+str(k), matrice2)
+
+# matrice2 = model.predict(np.reshape(matrice1, (1, nx, ny, nz, 1)))
+# np.save(user_path+"output_nn/"+"matrice_sortie_predit_"+str(k), matrice2)
+
+
+"Loss"
 plt.plot(history.history['loss'])
-plt.plot(history.history['val_loss'])
+# plt.plot(history.history['val_loss'])
 plt.title('model loss')
 plt.ylabel('loss')
 plt.xlabel('epoch')
@@ -106,22 +113,22 @@ plt.show()
 
 
 #######################################################################################
-from Displayer import Displayer
-#Visualisation prediction et entree
+# Visualisation prediction et entree
 
 
-p = 0
+for gen_batch in ds_gen.repeat().batch(1).take(1):
+    X, Y = gen_batch
 
-matrice1 = np.reshape(X_test[p], (nx, ny, nz))
+
+matrice1 = np.reshape(X, (nx, ny, nz))
 np.save(user_path+"output_nn/"+"matrice_entree", matrice1)
 
 
-matrice2 = np.reshape(Y_test[p], (nx, ny, nz))
+matrice2 = np.reshape(Y, (nx, ny, nz))
 np.save(user_path+"output_nn/"+"matrice_sortie_voulue", matrice2)
 
 matrice2 = model.predict(np.reshape(matrice1, (1, nx, ny, nz, 1)))
 np.save(user_path+"output_nn/"+"matrice_sortie_predit", matrice2)
-
 
 
 space_x_resolution = [-20, 20, 160]
@@ -138,6 +145,22 @@ x = x.flatten()
 y = y.flatten()
 z = z.flatten()
 direction = 2  # Modifie la selection
+
+
+# for p in range (epochs):
+
+#     matrice_entree = Displayer(
+#     '/home/jv275250/Code_Git/ML3dRec/output_nn/matrice_entree_'+str(p)+'.npy', x, y, z, direction)
+
+#     matrice_sortie_voulue = Displayer(
+#     '/home/jv275250/Code_Git/ML3dRec/output_nn/matrice_sortie_voulue_'+str(p)+'.npy', x, y, z, direction)
+
+#     matrice_sortie_predit = Displayer(
+#     '/home/jv275250/Code_Git/ML3dRec/output_nn/matrice_sortie_predit_'+str(p)+'.npy', x, y, z, direction)
+
+#     matrice_entree.projections()
+#     matrice_sortie_voulue.projections()
+#     matrice_sortie_predit.projections()
 
 
 matrice_entree = Displayer(
