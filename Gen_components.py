@@ -6,14 +6,10 @@ import os
 # Parameters
 
 
+class Gen_components:
+    def __init__(self, user_path, nvx, nvy, nvz, chemin_modele):
 
-class Component_Generation:
-    def __init__(self,user_path,nvx,nvy,nvz,chemin_modele):
-        
-        
-        self.user_path=user_path
-
-
+        self.user_path = user_path
 
         og_file = chemin_modele  # a modifier pour le 50mm.
         opacite = []
@@ -133,7 +129,6 @@ class Component_Generation:
                 continue
 
 
-
 """ nx, ny, nz = 160, 120, 140
 user_path = "/home/jv275250/Code_Git/ML3dRec/"
 model_density_path = user_path + "maps/G2_VoxelMaxDensity_250mm_woCoordinates.root"
@@ -143,5 +138,3 @@ Generation=Component_Generation(user_path,nx,ny,nz,model_density_path)
 Generation.separation_matrice_element() # Separe en densité la matrice
 Generation.enrengistre_sous_matrice() # Separe les densités en composants. 
  """
-    
-    

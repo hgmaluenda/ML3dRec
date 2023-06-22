@@ -36,17 +36,16 @@ def display_2(data, title):
     plt.title('Z middle layer')
 
 
+class Sart:
 
-class Sart_rn:
+    def __init__(self, user_path):
 
-    def __init__(self,user_path):
-
-        self.user_path=user_path
+        self.user_path = user_path
         self.nvx, self.nvy, self.nvz = 160, 120, 140
         self.nv_xyz_desc = 'nv_'+str(self.nvx) + \
             '_'+str(self.nvy)+'_'+str(self.nvz)
         self.tomographies = []
-        self.opacity=[]
+        self.opacity = []
         self.dossier_3Dray = user_path+'list_tomo_ray3D/'
         liste_fichier = os.listdir(self.dossier_3Dray)
         self.fichier = rd.choice(liste_fichier)
@@ -75,7 +74,7 @@ class Sart_rn:
         self.matrix_used = matrix_used
         self.index = index
 
-    def launch(self,number_iteration,learning_rate_init=750,lr_rate_multiploer = 0.967441,max_coeff_divisor=1000 ):
+    def launch(self, number_iteration, learning_rate_init=750, lr_rate_multiploer=0.967441, max_coeff_divisor=1000):
 
         sart = Sart_py()
 
@@ -100,18 +99,17 @@ class Sart_rn:
         sart.ray_cumul_norm_mode = 0
         sart.muon_flux_norm_mode = 0
 
-
         sart.count_coefficient()
         sart.read_files()
         sart.opacity_target = self.opacity
         sart.muon_flux = np.ones_like(sart.opacity_target)
 
-
         D = sart.density.reshape((self.nvx, self.nvy, self.nvz), order='F')
-        
+
+        sart.dealloc()
+
         return D
-    
-    
+
         # np.save(self.user_path+'output_sart_rn/Output_' +
         #         str(self.index)+'_Matrice_'+str(self.matrix_used), D)
 
@@ -125,6 +123,4 @@ class Sart_rn:
 # generation_rn = Sart_rn(user_path)
 # generation_rn.load_opacity()
 # generation_rn.load_tomo()
-# generation_rn.launch() 
-
-
+# generation_rn.launch()

@@ -9,11 +9,11 @@ import tensorflow as tf
 import random as rd
 
 
-from sart_1_ite import Sart_1ite
-from sart_rn import Sart_rn
-from generation_modele import Generation_modele
-from generation_composants_matrices import Component_Generation
-from tomo_rn import Tomography_rn
+from Projection import Projection
+from Sart import Sart
+from Gen_density_model import Gen_density_model
+from Gen_components import Gen_components
+from Gen_tomo import Gen_tomo
 
 
 def display_2(data, title):
@@ -74,24 +74,33 @@ def display_tomo(title, opacity, muonflux, os_muonflux, distmat_red, distmat_col
     #############################################
 
 
-class Creation:
+class Gen_data_nn:
 
-    def __init__(self):
+    def __init__(self, model_density_path, user_path,output_path ,nx, ny, nz):
 
         self.nx = nx
         self.ny = ny
         self.nz = nz
+        self.model_density_path = model_density_path
+        self.user_path = user_path
+        self.output_path=output_path
+        
+        
+        self.new_density_matrix=[]
+        self.opacity_used_by_sart=[]
+        self.tomographies_used=[]
+        self.density_map_sart=[]
 
-    def generate_components():
+    def generate_components(self):
 
-        generation = Component_Generation(
-            user_path, nx, ny, nz, model_density_path)
+        generation = Gen_components(
+            self.user_path, self.nx, self.ny, self.nz, self.model_density_path)
         generation.separation_matrice_element()  # Separe en densité la matrice
         generation.enrengistre_sous_matrice()
 
-    def generate_tomographies():
+    def generate_tomographies(self):
 
-        generation_tomo_rn = Tomography_rn(user_path)
+        generation_tomo_rn = Gen_tomo(self.user_path)
         generation_tomo_rn.launch()
 
     def generate_new_density_model(self, min_rho=1, max_rho=10, coeff_translation=0.1):
@@ -139,13 +148,13 @@ class Creation:
                 yield i
                 i += 1
 
-        path_composant = user_path+"composant_separes/"
+        path_composant = self.user_path+"composant_separes/"
 
         liste_composant_ = (os.listdir(path_composant))
         random.shuffle(liste_composant_)
         lengh = len(liste_composant_)
 
-        matrix_to_fill = np.zeros((nx, ny, nz))
+        matrix_to_fill = np.zeros((self.nx, self.ny, self.nz))
 
         ds_counter = tf.data.Dataset.from_generator(
             count, args=[lengh], output_types=tf.int32, output_shapes=(), )
@@ -169,11 +178,11 @@ class Creation:
         matrix_to_fill[matrix_to_fill == 0] = 0.00120479
         self.new_density_matrix = matrix_to_fill
 
-    def generate_opacity_used_by_sart(self, number_tomo=10):
+    def generate_opacity_used_by_sart(self, new_density_matrix, number_tomo=10):
 
-        generation_opacity_used_by_sart = Sart_1ite(user_path)
-        generation_opacity_used_by_sart.load_map(self.new_density_matrix)
-        generation_opacity_used_by_sart.load_tomo(number_tomo,random=True)
+        generation_opacity_used_by_sart = Projection(self.user_path)
+        generation_opacity_used_by_sart.load_map(new_density_matrix)
+        generation_opacity_used_by_sart.load_tomo(number_tomo)
         opacity_used_by_sart = generation_opacity_used_by_sart.launch()
 
         self.opacity_used_by_sart = opacity_used_by_sart[0]
@@ -182,73 +191,22 @@ class Creation:
     def generate_output_sart(self, opacity, tomographies, number_iteration=100, learning_rate_init=750,
                              lr_rate_multiploer=0.967441, max_coeff_divisor=1000):
 
-        generation_density_map_sart = Sart_rn(user_path)
+        generation_density_map_sart = Sart(self.user_path)
         generation_density_map_sart.opacity = opacity
         generation_density_map_sart.tomographies = tomographies
         self.density_map_sart = generation_density_map_sart.launch(
             number_iteration, learning_rate_init, lr_rate_multiploer, max_coeff_divisor)
         # Creation de la matrice
 
-
-nx, ny, nz = 160, 120, 140
-user_path = "/home/jv275250/Code_Git/ML3dRec/"
-model_density_path = user_path + "maps/G2_VoxelMaxDensity_250mm_woCoordinates.root"
-number_file_created = 1
-
-
-#########################################################
-
-liste_components = user_path+"composant_separes"
-
-nb_composant = len(os.listdir(liste_components))
-if nb_composant < 2:
-
-    Creation.generate_components()  # Même processus - unique
-print("Generation_component finished")
-
-#########################################################
-
-liste_tomo = user_path+"tomographies"
-nb_tomo = len(os.listdir(liste_tomo))
-if nb_tomo <= 46:
-
-    Creation.generate_tomographies()  # Même processus - unique
-print("Generation_tomographies finished")
-
-#########################################################
-
-for i in range(number_file_created):
-
-    generation_donne = Creation()
-    generation_donne.generate_new_density_model(
-        min_rho=1, max_rho=10, coeff_translation=0.1)
-    new_density_matrix = generation_donne.new_density_matrix
-
-    print("Matrice generated")
-
-    generation_donne.generate_opacity_used_by_sart(number_tomo=12)
-    opacity_used_by_sart = generation_donne.opacity_used_by_sart
-    tomographies_used = generation_donne.tomographies_used
-
-    print("Tomographies et Opacity generated")
-
-    generation_donne.generate_output_sart(opacity_used_by_sart, tomographies_used, number_iteration=100,
-                                          learning_rate_init=750, lr_rate_multiploer=0.967441, max_coeff_divisor=1000)
-
-    print("SART has finished")
-
-    density_map_sart = generation_donne.density_map_sart
-
-    file_to_save = np.array(
-        (new_density_matrix, opacity_used_by_sart, tomographies_used, density_map_sart),)
-    folder_output = user_path+"input_nn"
-    nb_element = len(os.listdir(folder_output))
-    np.save(user_path+"input_nn/input_"+str(nb_element), file_to_save)
-
-
-# First element is the densty_map generated from the model
-# Second element is the opacity generated through the chosen telescpês
-# Third element is the list of telescopes used
-# Fourth element is the density_map fond by SART with the opacities
-
-# When loading the file, use allow_pickle=True
+    def save_data(self):
+        
+       
+        
+        file_to_save = np.array(
+            (self.new_density_matrix, self.opacity_used_by_sart, self.tomographies_used, self.density_map_sart),)
+        nb_element = len(os.listdir(self.output_path))
+        np.save(self.output_path+ "data_training_nn_"+
+                str(nb_element), file_to_save)
+        
+        
+        

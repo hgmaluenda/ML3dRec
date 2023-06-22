@@ -7,17 +7,15 @@ from Displayer import Displayer
 # Variables
 
 
+class Gen_density_model:
 
-
-class Generation_modele:
-
-    def __init__(self,user_path, N=10, nx=160, ny=120, nz=140 ):  # N= number of matrix created
+    def __init__(self, user_path, N=10, nx=160, ny=120, nz=140):  # N= number of matrix created
 
         self.N = N
         self.nx, self.ny, self.nz = nx, ny, nz
 
         self.user_path = user_path
-        
+
     def reconstitution(self):
 
         def chang_densite_uniforme(matrice):
@@ -103,6 +101,7 @@ class Generation_modele:
                 np.save(
                     self.user_path+'new_matrix/matrice_'+str(index)+".npy", matrix_save)
 
+
 """ 
 N = 10
 nx = 160
@@ -113,4 +112,3 @@ user_path="/home/jv275250/Code_Git/ML3dRec/"
 Generation_new_matrix = Generation_modele(user_path,N, nx, ny, nz)
 Generation_new_matrix.reconstitution()
 print("imprimé") """
-
