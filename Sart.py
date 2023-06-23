@@ -46,33 +46,8 @@ class Sart:
             '_'+str(self.nvy)+'_'+str(self.nvz)
         self.tomographies = []
         self.opacity = []
-        self.dossier_3Dray = user_path+'list_tomo_ray3D/'
-        liste_fichier = os.listdir(self.dossier_3Dray)
-        self.fichier = rd.choice(liste_fichier)
 
-    def load_tomo(self):
 
-        noms_ray3D = open(self.dossier_3Dray+self.fichier,
-                          "r").read().split("\n")
-
-        for k in range(len(noms_ray3D)):
-            self.tomographies.append(noms_ray3D[k])
-        self.tomographies.pop()
-
-    def load_opacity(self):
-
-        opacity_folder = self.user_path+'opacities/'
-        # Permet de synchroniser les matrices et les entrees tomo pour plus tard.
-        liste = natsorted(np.array(os.listdir(opacity_folder)))
-
-        # Rajouter CD sur lesquelles prendre
-        index = int(self.fichier.split("_")[1])
-        matrix_used = int(self.fichier.split("_")[3][0])
-        opacity = np.load(opacity_folder+liste[index])
-
-        self.opacity = opacity
-        self.matrix_used = matrix_used
-        self.index = index
 
     def launch(self, number_iteration, learning_rate_init=750, lr_rate_multiploer=0.967441, max_coeff_divisor=1000):
 

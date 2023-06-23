@@ -1,15 +1,6 @@
 import numpy as np
-import os
 import matplotlib.pyplot as plt
-import random as rd
-from natsort import natsorted
-from pyTomomu_Sart import Sart_py
-from Displayer import Displayer
-
-
 from pyTomomu_Tomography import Tomography_py
-import numpy as np
-import matplotlib.pyplot as plt
 import uproot
 
 
@@ -42,12 +33,12 @@ def display_tomo(title, opacity, muonflux, os_muonflux, distmat_red, distmat_col
 
 class Gen_tomo():
 
-    def __init__(self, path):
+    def __init__(self, path,nx,ny,nz):
 
         self.path = path
 
         fichier = open(path+'maps/real_positions.txt', 'r')
-        self.nvx, self.nvy, self.nvz = 160, 120, 140
+        self.nvx, self.nvy, self.nvz = nx, ny, nz
         self.nv = 'nv_' + str(self.nvx)+'_'+str(self.nvy)+'_'+str(self.nvz)
 
         self.tomographies_processed = []
@@ -71,7 +62,7 @@ class Gen_tomo():
                 self.days.append(float(days_))
             head = False
         # N'est pas égal à 100 tout le temps
-        self.opensky_sim_time = float(100)
+        self.opensky_sim_time = float(1)
 
     def launch(self):
 

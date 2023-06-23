@@ -5,7 +5,6 @@ import random
 from Displayer import Displayer
 import uproot
 import os
-import tensorflow as tf
 import random as rd
 
 
@@ -100,10 +99,10 @@ class Gen_data_nn:
 
     def generate_tomographies(self):
 
-        generation_tomo_rn = Gen_tomo(self.user_path)
+        generation_tomo_rn = Gen_tomo(self.user_path,self.nx,self.ny,self.nz)
         generation_tomo_rn.launch()
 
-    def generate_new_density_model(self, min_rho=1, max_rho=10, coeff_translation=0.1):
+    def generate_new_density_model(self, min_rho, max_rho, coeff_translation):
 
         self.coeff_translation = coeff_translation
 
@@ -155,10 +154,14 @@ class Gen_data_nn:
         lengh = len(liste_composant_)
 
         matrix_to_fill = np.zeros((self.nx, self.ny, self.nz))
-
-        ds_counter = tf.data.Dataset.from_generator(
-            count, args=[lengh], output_types=tf.int32, output_shapes=(), )
-        for k in ds_counter.repeat().batch(1).take(lengh):
+        
+        for k in range (lengh):
+            
+            
+            
+            
+            
+            
 
             if (int(liste_composant_[int(k)].split("_")[2])) != 0:
 
@@ -178,18 +181,23 @@ class Gen_data_nn:
         matrix_to_fill[matrix_to_fill == 0] = 0.00120479
         self.new_density_matrix = matrix_to_fill
 
-    def generate_opacity_used_by_sart(self, new_density_matrix, number_tomo=10):
+    def generate_opacity_used_by_sart(self, new_density_matrix, number_tomo):
 
-        generation_opacity_used_by_sart = Projection(self.user_path)
+        generation_opacity_used_by_sart = Projection(self.user_path,self.nx,self.ny,self.nz)
         generation_opacity_used_by_sart.load_map(new_density_matrix)
         generation_opacity_used_by_sart.load_tomo(number_tomo)
-        opacity_used_by_sart = generation_opacity_used_by_sart.launch()
+        
+        self.tomographies_used = generation_opacity_used_by_sart.tomographies
+        self.model_density_project= generation_opacity_used_by_sart.model_density
+        
+        generation_opacity_used_by_sart.launch(self.tomographies_used, self.model_density_project)
 
-        self.opacity_used_by_sart = opacity_used_by_sart[0]
-        self.tomographies_used = opacity_used_by_sart[1]
+        self.opacity_used_by_sart = generation_opacity_used_by_sart.opacity_projected
 
-    def generate_output_sart(self, opacity, tomographies, number_iteration=100, learning_rate_init=750,
-                             lr_rate_multiploer=0.967441, max_coeff_divisor=1000):
+        
+
+    def generate_output_sart(self, opacity, tomographies, number_iteration, learning_rate_init,
+                             lr_rate_multiploer, max_coeff_divisor):
 
         generation_density_map_sart = Sart(self.user_path)
         generation_density_map_sart.opacity = opacity
@@ -206,7 +214,7 @@ class Gen_data_nn:
             (self.new_density_matrix, self.opacity_used_by_sart, self.tomographies_used, self.density_map_sart),)
         nb_element = len(os.listdir(self.output_path))
         np.save(self.output_path+ "data_training_nn_"+
-                str(nb_element), file_to_save)
+                str(nb_element)+"_.npy", file_to_save)
         
         
         

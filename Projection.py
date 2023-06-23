@@ -1,20 +1,18 @@
-import numpy as np
 import os
-import matplotlib.pyplot as plt
 import random as rd
 import copy as copy
 from pyTomomu_Sart import Sart_py
-
+import numpy as np
 
 # List tomographies
 
 
 class Projection:
 
-    def __init__(self, user_path):
+    def __init__(self, user_path,nx,ny,nz):
 
         self.path_min = user_path
-        self.nvx, self.nvy, self.nvz = 160, 120, 140
+        self.nvx, self.nvy, self.nvz = nx,ny,nz
         self.nv_xyz_desc = 'nv_'+str(self.nvx) + \
             '_'+str(self.nvy)+'_'+str(self.nvz)
 
@@ -25,18 +23,13 @@ class Projection:
         tomo_folder = self.path_min+'tomographies/'
         liste_folder = os.listdir(tomo_folder)
         rd.shuffle(liste_folder)
-        self.indice = 0
-        dossier_ray = self.path_min + 'list_tomo_ray3D'
-        liste_tomo = os.listdir(dossier_ray)
-
         for file in liste_folder:
 
-            if len(tomographies) < lim_tomography:  # 6 par securite ppour la RAM
+            if len(tomographies) < lim_tomography:  
 
                 if not '.png' in file and self.nv_xyz_desc in file:
                     tomographies.append(tomo_folder+file)
 
-        self.copy_tomo = copy.deepcopy(tomographies)
         self.tomographies = tomographies
 
     def load_map(self, matrice):
@@ -51,9 +44,13 @@ class Projection:
 
         self.model_density = model_density
 
-    def launch(self):
+    def launch(self,tomographies,model_density):
 
         sart = Sart_py()
+        
+        self.tomographies=tomographies
+        self.model_density=model_density
+        
 
         sart.tomographies = self.tomographies
         sart.nvx = self.nvx
@@ -63,22 +60,24 @@ class Projection:
         sart.nyr = [1] * len(self.tomographies)
         sart.nttr = [100] * len(self.tomographies)
         sart.ntpr = [100] * len(self.tomographies)
+        sart.density = self.model_density
         sart.count_coefficient()
         sart.read_files()
+        
         sart.project()
 
-        sart.density = self.model_density
+        
 
+
+        self.opacity_projected = sart.opacity_projected
+        
         sart.project()
-
-        self.opacitit_projected = sart.opacity_projected
 
         # plt.matshow(self.opacitit_projected.reshape(
         #     (-1, 10000)).reshape((-1, 100, 100), order='F').reshape((-1, 100)))
 
         sart.dealloc()
 
-        return self.opacitit_projected, self.copy_tomo
 
         # np.save(self.path_min+"opacities/"+'tomography_'+str(self.indice)+'_.npy', sart.opacity_projected)
 
