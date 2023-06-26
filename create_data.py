@@ -4,9 +4,11 @@ import os
 
 
 nx, ny, nz = 160, 120, 140
+number_iteration = 100
+number_file_created = 100
+
 user_path = "/home/jv275250/Code_Git/ML3dRec/"
 model_density_path = user_path + "maps/G2_VoxelMaxDensity_250mm_woCoordinates.root"
-number_file_created = 250
 output_path = user_path + "input_nn/"
 
 

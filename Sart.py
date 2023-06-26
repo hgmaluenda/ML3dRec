@@ -49,9 +49,12 @@ class Sart:
 
 
 
-    def launch(self, number_iteration, learning_rate_init=750, lr_rate_multiploer=0.967441, max_coeff_divisor=1000):
+    def launch(self,opacity,tomographies, number_iteration, learning_rate_init=750, lr_rate_multiploer=0.967441, max_coeff_divisor=1000):
 
         sart = Sart_py()
+        
+        self.tomographies=tomographies
+        self.opacity=opacity
 
         sart.verbose = 1
         sart.tomographies = self.tomographies
@@ -78,6 +81,9 @@ class Sart:
         sart.read_files()
         sart.opacity_target = self.opacity
         sart.muon_flux = np.ones_like(sart.opacity_target)
+        
+        
+        sart.iterate_b(number_iteration)
 
         D = sart.density.reshape((self.nvx, self.nvy, self.nvz), order='F')
 

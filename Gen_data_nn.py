@@ -2,7 +2,6 @@ import numpy as np
 import matplotlib.pyplot as plt
 from natsort import natsorted
 import random
-from Displayer import Displayer
 import uproot
 import os
 import random as rd
@@ -200,11 +199,9 @@ class Gen_data_nn:
                              lr_rate_multiploer, max_coeff_divisor):
 
         generation_density_map_sart = Sart(self.user_path)
-        generation_density_map_sart.opacity = opacity
-        generation_density_map_sart.tomographies = tomographies
         self.density_map_sart = generation_density_map_sart.launch(
-            number_iteration, learning_rate_init, lr_rate_multiploer, max_coeff_divisor)
-        # Creation de la matrice
+            opacity,tomographies,number_iteration, learning_rate_init, lr_rate_multiploer, max_coeff_divisor)
+        #Creation de la matrice
 
     def save_data(self):
         
