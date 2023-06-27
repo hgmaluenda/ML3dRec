@@ -176,31 +176,36 @@ class Gen_data_nn:
 
     def generate_opacity_used_by_sart(self, new_density_matrix, number_tomo):
 
-        generation_opacity_used_by_sart = Projection(
-            self.user_path, self.nx, self.ny, self.nz)
+        generation_opacity_used_by_sart = Projection(self.user_path,self.nx,self.ny,self.nz)
         generation_opacity_used_by_sart.load_map(new_density_matrix)
         generation_opacity_used_by_sart.load_tomo(number_tomo)
-
+        
         self.tomographies_used = generation_opacity_used_by_sart.tomographies
-        self.model_density_project = generation_opacity_used_by_sart.model_density
-
-        generation_opacity_used_by_sart.launch(
-            self.tomographies_used, self.model_density_project)
+        self.model_density_project= generation_opacity_used_by_sart.model_density
+        
+        generation_opacity_used_by_sart.launch(self.tomographies_used, self.model_density_project)
 
         self.opacity_used_by_sart = generation_opacity_used_by_sart.opacity_projected
+
+        
 
     def generate_output_sart(self, opacity, tomographies, number_iteration, learning_rate_init,
                              lr_rate_multiploer, max_coeff_divisor):
 
-        generation_density_map_sart = Opacity_to_density(self.user_path)
+        generation_density_map_sart = Sart(self.user_path)
         self.density_map_sart = generation_density_map_sart.launch(
-            opacity, tomographies, number_iteration, learning_rate_init, lr_rate_multiploer, max_coeff_divisor)
-        # Creation de la matrice
+            opacity,tomographies,number_iteration, learning_rate_init, lr_rate_multiploer, max_coeff_divisor)
+        #Creation de la matrice
 
     def save_data(self):
-
+        
+       
+        
         file_to_save = np.array(
             (self.new_density_matrix, self.opacity_used_by_sart, self.tomographies_used, self.density_map_sart),)
         nb_element = len(os.listdir(self.output_path))
-        np.save(self.output_path + "data_training_nn_" +
+        np.save(self.output_path+ "data_training_nn_"+
                 str(nb_element)+"_.npy", file_to_save)
+        
+        
+        
