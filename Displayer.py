@@ -16,7 +16,12 @@ class Displayer:
         self.y = y
         self.z = z
         self.direction = direction
-        self.name="Image"
+        
+        
+        self.name="Representation"
+        
+        
+        
 
         # self.fig = plt.figure(figsize=(10,10))
         # self.ax = self.fig.add_subplot(projection='3d')
@@ -130,9 +135,14 @@ class Displayer:
         plt.subplots_adjust(bottom=0.1, right=0.83, top=0.9)
         # cax = plt.axes([0.85, 0.1, 0.01, 0.8])
         # plt.colorbar(cax=cax)
+        
+        liste=os.listdir("/home/jv275250/Code_Git/ML3dRec/images")
+        lengh=len(liste)
+        
+        
 
         plt.show()
-        plt.savefig('images/'+self.name+'_projections.png')
+        plt.savefig('images/'+self.name+'_projections'+str(lengh)+'.png')
 
     def seb_slices(self):
         data = self.voxels.reshape((160, 120, 140))
