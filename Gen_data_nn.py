@@ -156,20 +156,21 @@ class Gen_data_nn:
 
         for k in range(lengh):
 
-            if (int(liste_composant_[int(k)].split("_")[2])) != 0:
+            if liste_composant_[int(k)]!=".gitignore" :
+                if (int(liste_composant_[int(k)].split("_")[2])) != 0:
 
-                # print(path_composant+liste_composant_[int(k)])
+                    # print(path_composant+liste_composant_[int(k)])
 
-                matrice_to_modify = np.load(
-                    path_composant+liste_composant_[int(k)])
+                    matrice_to_modify = np.load(
+                        path_composant+liste_composant_[int(k)])
 
-                matrice_to_modify = translation_aleat(matrice_to_modify)
+                    matrice_to_modify = translation_aleat(matrice_to_modify)
 
-                matrice_to_modify = chang_densite_uniforme(
-                    matrice_to_modify, min_rho, max_rho)
+                    matrice_to_modify = chang_densite_uniforme(
+                        matrice_to_modify, min_rho, max_rho)
 
-                matrix_to_fill = matrix_to_fill + \
-                    (matrix_to_fill == False)*(matrice_to_modify)
+                    matrix_to_fill = matrix_to_fill + \
+                        (matrix_to_fill == False)*(matrice_to_modify)
 
         matrix_to_fill[matrix_to_fill == 0] = 0.00120479
         self.new_density_matrix = matrix_to_fill
@@ -192,7 +193,7 @@ class Gen_data_nn:
     def generate_output_sart(self, opacity, tomographies, number_iteration, learning_rate_init,
                              lr_rate_multiploer, max_coeff_divisor):
 
-        generation_density_map_sart = Opacity_to_density(self.user_path)
+        generation_density_map_sart = Sart(self.user_path)
         self.density_map_sart = generation_density_map_sart.launch(
             opacity, tomographies, number_iteration, learning_rate_init, lr_rate_multiploer, max_coeff_divisor)
         # Creation de la matrice

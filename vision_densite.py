@@ -22,58 +22,27 @@ direction = 2  # Modifie la selection
 path = '/home/jv275250/Code_Git/ML3dRec/'
 
 
-matrice = Displayer(
-    path+'output_sart_rn/Output_3_Matrice_131.npy', x, y, z, direction)
-matrice.slicer()
+
+matrix=np.load("/home/jv275250/Code_Git/ML3dRec/input_nn/sart_default _100_ite.npy",allow_pickle=True)[0]
+matrice=Displayer(matrix, x, y, z)
 matrice.projections()
-
-matrice = Displayer(
-   '/home/jv275250/Code_Git/ML3dRec/opacities/tomography_23_matrix_1_.npy', x, y, z, direction)
-matrice.projections()
-
-matrice = Displayer(
-    '/home/jv275250/Code_Git/ML3dRec/new_matrix/matrice_1.npy', x, y, z, direction)
-matrice.projections()
+matrice.slicer_animate()
 
 
 
-
-# Matrice avant
-
-#direction = 1
-Matrice = Displayer(
-    path+'new_matrix/Matrice_999.npy', x, y, z, direction)
-# Matrice.slicer()
-direction = 2
-Matrice.slicer()
-Matrice.projections()
+matrix6=np.load("/home/jv275250/Code_Git/ML3dRec/input_nn/data_training_nn_7_.npy",allow_pickle=True)[3]
+matrice6=Displayer(matrix6, x, y, z)
+matrice6.projections()
+matrice.slicer_animate()
 
 
-# Matrice après modif du 13/06
-
-#direction = 1
-Matrice = Displayer(
-    path+'new_matrix/matrice_1001.npy', x, y, z, direction)
-# Matrice.slicer()
-direction = 2
-Matrice.slicer()
-Matrice.projections()
+matrix6=np.load("/home/jv275250/Code_Git/ML3dRec/input_nn/data_training_nn_8_.npy",allow_pickle=True)[3]
+matrice6=Displayer(matrix6, x, y, z)
+matrice6.projections()
+matrice.slicer_animate()
 
 
-ext = ('.npy',)
-plt.ioff()
-for files in os.listdir(path+"composant_separes/"):
-    matrice_elem = np.load(path+'composant_separes/'+files)
-    fig = plt.figure()
-    x, y, z = matrice_elem.nonzero()
-    ax = fig.add_subplot(projection='3d')
-    plt.rcParams["figure.figsize"] = [7.00, 3.50]
-    plt.rcParams["figure.autolayout"] = True
-    ax.scatter3D(x, y, z, color="c", marker='s')
-    ax.axes.set_xlim3d(left=0, right=160)
-    ax.axes.set_ylim3d(bottom=0, top=120)
-    ax.axes.set_zlim3d(bottom=0, top=140)
-    plt.savefig(
-        path+'images/Composant images/'+str(files)+'.png')
-    plt.close()
-plt.ion()
+matrix6=np.load("/home/jv275250/Code_Git/ML3dRec/input_nn/data_training_nn_9_.npy",allow_pickle=True)[3]
+matrice6=Displayer(matrix6, x, y, z)
+matrice6.projections()
+matrice6.slicer_animate()
