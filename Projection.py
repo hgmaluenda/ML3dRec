@@ -9,10 +9,10 @@ import numpy as np
 
 class Projection:
 
-    def __init__(self, user_path,nx,ny,nz):
+    def __init__(self, user_path, nx, ny, nz):
 
         self.path_min = user_path
-        self.nvx, self.nvy, self.nvz = nx,ny,nz
+        self.nvx, self.nvy, self.nvz = nx, ny, nz
         self.nv_xyz_desc = 'nv_'+str(self.nvx) + \
             '_'+str(self.nvy)+'_'+str(self.nvz)
 
@@ -25,7 +25,7 @@ class Projection:
         rd.shuffle(liste_folder)
         for file in liste_folder:
 
-            if len(tomographies) < lim_tomography:  
+            if len(tomographies) < lim_tomography:
 
                 if not '.png' in file and self.nv_xyz_desc in file:
                     tomographies.append(tomo_folder+file)
@@ -44,13 +44,12 @@ class Projection:
 
         self.model_density = model_density
 
-    def launch(self,tomographies,model_density):
+    def launch(self, tomographies, model_density):
 
         sart = Sart_py()
-        
-        self.tomographies=tomographies
-        self.model_density=model_density
-        
+
+        self.tomographies = tomographies
+        self.model_density = model_density
 
         sart.tomographies = self.tomographies
         sart.nvx = self.nvx
@@ -63,21 +62,17 @@ class Projection:
         sart.density = self.model_density
         sart.count_coefficient()
         sart.read_files()
-        
+
         sart.project()
 
-        
-
-
         self.opacity_projected = sart.opacity_projected
-        
+
         sart.project()
 
         # plt.matshow(self.opacitit_projected.reshape(
         #     (-1, 10000)).reshape((-1, 100, 100), order='F').reshape((-1, 100)))
 
         sart.dealloc()
-
 
         # np.save(self.path_min+"opacities/"+'tomography_'+str(self.indice)+'_.npy', sart.opacity_projected)
 

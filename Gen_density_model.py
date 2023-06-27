@@ -73,7 +73,7 @@ class Gen_density_model:
 
             for j in range(len(liste)):  # Shuffle à pettre
 
-                if (int(liste[j].split("_")[2])) != 0:
+                if  (int(liste[j].split("_")[2])) != 0:
 
                     matrix = np.load(path_mat+str(liste[j]))
 

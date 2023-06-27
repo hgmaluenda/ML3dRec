@@ -33,7 +33,7 @@ def display_tomo(title, opacity, muonflux, os_muonflux, distmat_red, distmat_col
 
 class Gen_tomo():
 
-    def __init__(self, path,nx,ny,nz):
+    def __init__(self, path, nx, ny, nz):
 
         self.path = path
 

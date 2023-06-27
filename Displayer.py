@@ -9,19 +9,14 @@ scatter_size = 10  # was 7
 alpha = 0.9
 
 
-
-
-
-
-
 class Displayer:
-    def __init__(self, matrice, x, y, z, direction=2):
-        self.voxels = matrice  # 1D list of the voxels
+    def __init__(self, matrix, x, y, z, direction=2):
+        self.voxels = matrix.flatten()  # 1D list of the voxels
         self.x = x  # 1D list of the x position of the voxels
         self.y = y
         self.z = z
         self.direction = direction
-
+        self.name="Image"
 
         # self.fig = plt.figure(figsize=(10,10))
         # self.ax = self.fig.add_subplot(projection='3d')

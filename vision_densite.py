@@ -23,9 +23,19 @@ path = '/home/jv275250/Code_Git/ML3dRec/'
 
 
 matrice = Displayer(
-    path+'densities/sortie_Sart_RN/matrice_densite.npy', x, y, z, direction)
+    path+'output_sart_rn/Output_3_Matrice_131.npy', x, y, z, direction)
 matrice.slicer()
 matrice.projections()
+
+matrice = Displayer(
+   '/home/jv275250/Code_Git/ML3dRec/opacities/tomography_23_matrix_1_.npy', x, y, z, direction)
+matrice.projections()
+
+matrice = Displayer(
+    '/home/jv275250/Code_Git/ML3dRec/new_matrix/matrice_1.npy', x, y, z, direction)
+matrice.projections()
+
+
 
 
 # Matrice avant

@@ -4,11 +4,11 @@ import os
 
 
 nx, ny, nz = 160, 120, 140
-number_iteration = 100
+number_iteration_sart = 100
 number_file_created = 100
 
 user_path = "/home/jv275250/Code_Git/ML3dRec/"
-model_density_path = user_path + "maps/G2_VoxelMaxDensity_250mm_woCoordinates.root"
+model_density_path = user_path + "maps/G2_VoxelMaxDensity_250mm_woCoordinates.root"  # maps/G2_VoxelMaxDensity_50mm_woCoordinates.root
 output_path = user_path + "input_nn/"
 
 
@@ -39,32 +39,40 @@ generation_donne = Gen_data_nn(
 #####################################################
 
 for i in range(number_file_created):
+    
 
     generation_donne.generate_new_density_model(
         min_rho=1, max_rho=10, coeff_translation=0.1)
-
-    new_density_matrix = generation_donne.new_density_matrix
+    density_matrix = generation_donne.new_density_matrix
+    
 
     print("Matrix generated")
+    
 
     generation_donne.generate_opacity_used_by_sart(
-        new_density_matrix, number_tomo=12)
-
+        density_matrix, number_tomo=12)
     opacity_used_by_sart = generation_donne.opacity_used_by_sart
     tomographies_used = generation_donne.tomographies_used
-
     for j in range(len(tomographies_used)):
         tomographies_used[j] = tomographies_used[j].decode('utf-8')
+        
 
     print("Tomographies et Opacity generated")
+    
 
-    generation_donne.generate_output_sart(opacity_used_by_sart, tomographies_used, number_iteration=100,
+    generation_donne.generate_output_sart(opacity_used_by_sart, tomographies_used, number_iteration_sart,
                                           learning_rate_init=750, lr_rate_multiploer=0.967441, max_coeff_divisor=1000)
-
     density_map_sart = generation_donne.density_map_sart
+    
+    
+    
     print("SART has finished")
+    
+    
 
     generation_donne.save_data()
+    
+    
 
     print("File has been saved")
 

@@ -74,20 +74,19 @@ def display_tomo(title, opacity, muonflux, os_muonflux, distmat_red, distmat_col
 
 class Gen_data_nn:
 
-    def __init__(self, model_density_path, user_path,output_path ,nx, ny, nz):
+    def __init__(self, model_density_path, user_path, output_path, nx, ny, nz):
 
         self.nx = nx
         self.ny = ny
         self.nz = nz
         self.model_density_path = model_density_path
         self.user_path = user_path
-        self.output_path=output_path
-        
-        
-        self.new_density_matrix=[]
-        self.opacity_used_by_sart=[]
-        self.tomographies_used=[]
-        self.density_map_sart=[]
+        self.output_path = output_path
+
+        self.new_density_matrix = []
+        self.opacity_used_by_sart = []
+        self.tomographies_used = []
+        self.density_map_sart = []
 
     def generate_components(self):
 
@@ -98,7 +97,8 @@ class Gen_data_nn:
 
     def generate_tomographies(self):
 
-        generation_tomo_rn = Gen_tomo(self.user_path,self.nx,self.ny,self.nz)
+        generation_tomo_rn = Gen_tomo(
+            self.user_path, self.nx, self.ny, self.nz)
         generation_tomo_rn.launch()
 
     def generate_new_density_model(self, min_rho, max_rho, coeff_translation):
@@ -153,14 +153,8 @@ class Gen_data_nn:
         lengh = len(liste_composant_)
 
         matrix_to_fill = np.zeros((self.nx, self.ny, self.nz))
-        
-        for k in range (lengh):
-            
-            
-            
-            
-            
-            
+
+        for k in range(lengh):
 
             if (int(liste_composant_[int(k)].split("_")[2])) != 0:
 
