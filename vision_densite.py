@@ -23,7 +23,7 @@ path = '/home/jv275250/Code_Git/ML3dRec/'
 
 
 
-matrix=np.load("/home/jv275250/Code_Git/ML3dRec/input_nn/sart_default _100_ite.npy",allow_pickle=True)[0]
+matrix=np.load("/home/jv275250/Code_Git/ML3dRec_broken/input_nn/sart_default _100_ite.npy",allow_pickle=True)[0]
 matrice=Displayer(matrix, x, y, z)
 matrice.projections()
 matrice.slicer_animate()

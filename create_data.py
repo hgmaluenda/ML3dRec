@@ -5,7 +5,7 @@ import os
 
 nx, ny, nz = 160, 120, 140
 number_iteration_sart = 100
-number_file_created = 1
+number_file_created = 100
 
 user_path = "/home/jv275250/Code_Git/ML3dRec/"
 model_density_path = user_path + "maps/G2_VoxelMaxDensity_250mm_woCoordinates.root"  # maps/G2_VoxelMaxDensity_50mm_woCoordinates.root
@@ -61,7 +61,7 @@ for i in range(number_file_created):
     
 
     generation_donne.generate_output_sart(opacity_used_by_sart, tomographies_used, number_iteration_sart,
-                                          learning_rate_init=750, lr_rate_multiploer=0.93594297166 , max_coeff_divisor=1000) #0.967441
+                                          learning_rate_init=750, lr_rate_multiploer=0.967441, max_coeff_divisor=1000)
     density_map_sart = generation_donne.density_map_sart
     
     
