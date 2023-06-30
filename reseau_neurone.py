@@ -20,8 +20,8 @@ from tensorflow.keras import layers
 
 plt.switch_backend('agg')
 
-""" import os
-os.environ["CUDA_VISIBLE_DEVICES"] = "-1" """
+import os
+os.environ["CUDA_VISIBLE_DEVICES"] = "-1"
 
 
 user_path = '/home/jv275250/Code_Git/ML3dRec/'
@@ -29,10 +29,24 @@ nx, ny, nz = 160, 120, 140
 input_nn = os.listdir(user_path+'input_nn/')
 
 
+epoch = 1000
+batch = 10
+long = 200  # len(os.listdir(user_path+"input_nn"))
+len_data = long
+steps_epoch = int(len_data/batch)
+matrix_index = 502
+
+X = np.load(user_path+'input_nn/data_training_nn_' +
+            str(matrix_index)+"_.npy", allow_pickle=True)[3]
+Y = np.load(user_path+'input_nn/data_training_nn_' +
+            str(matrix_index)+"_.npy", allow_pickle=True)[0]
+
+
 def generator():
+    # int(len(os.listdir(user_path+'input_nn/')))
 
     liste = os.listdir(user_path+'input_nn/')
-    long = 2  # int(len(os.listdir(user_path+'input_nn/')))
+
     # random.shuffle(liste)
     i = 0
     for i in range(long):
@@ -50,8 +64,8 @@ ds_gen = tf.data.Dataset.from_generator(generator, output_types=(
     tf.float32, tf.float32), output_shapes=([160, 120, 140, 1], [160, 120, 140, 1]))
 
 
-for gen_batch in ds_gen.repeat().batch(1).take(1):
-    X, Y = gen_batch
+""" for gen_batch in ds_gen.repeat().batch(1).take(1):
+    X, Y = gen_batch """
 
 
 space_x_resolution = [-20, 20, 160]
@@ -67,7 +81,7 @@ y, x, z = np.meshgrid(yAxis, xAxis, zAxis)
 x = x.flatten()
 y = y.flatten()
 z = z.flatten()
-direction = 2  # Modifie la selection """
+direction = 2  # Modifie la selection
 
 
 matrice1 = np.reshape(X, (nx, ny, nz))
@@ -81,9 +95,9 @@ display2 = Displayer(matrice2, x, y, z, direction)
 display2.projections()
 plt.close()
 
-np.save(user_path+'images/sart_matrix',matrice1)
-np.save(user_path+'images/original_matrix',matrice2)
-    
+np.save(user_path+'images/sart_matrix', matrice1)
+np.save(user_path+'images/original_matrix', matrice2)
+
 
 # for gen_batch in ds_gen.repeat().batch(50).take(1):
 #   print(gen_batch)
@@ -95,13 +109,35 @@ np.save(user_path+'images/original_matrix',matrice2)
 
 input1 = Input(shape=(nx, ny, nz, 1))
 
-lay1 = layers.Conv3D(3, (5), padding='same', input_shape=(
-    nx, ny, nz, 1), activation='relu')(input1)
-lay2 = layers.Conv3D(6, (5), padding='same',  activation='relu')(lay1)
-lay3 = layers.Conv3D(12, (5), padding='same',  activation='relu')(lay2)
-lay4 = layers.Conv3D(24, (5), padding='same',  activation='relu')(lay3)
-lay5 = layers.Conv3D(6, (5), padding='same',  activation='relu')(lay4)
-out = layers.Conv3D(1, (5), padding='same', activation='relu')(lay5)
+# Batch1 = BatchNormalization(synchronized=True)(input1)
+
+lay1 = layers.Conv3D(8, (5), padding='same', input_shape=(
+    nx, ny, nz, 1), activation='relu', use_bias=False)(input1)
+
+# Batch2 = BatchNormalization(synchronized=True)(lay1)
+
+lay2 = layers.Conv3D(16, (5), padding='same',
+                     activation='relu', use_bias=False)(lay1)
+
+# Batch3 = BatchNormalization(synchronized=True)(lay2)
+
+lay3 = layers.Conv3D(32, (5), padding='same',
+                     activation='relu', use_bias=False)(lay2)
+
+# Batch4 = BatchNormalization(synchronized=True)(lay3)
+
+lay4 = layers.Conv3D(32, (5), padding='same',
+                     activation='relu', use_bias=False)(lay3)
+
+# Batch5 = BatchNormalization(synchronized=True)(lay4)
+
+lay5 = layers.Conv3D(16, (5), padding='same',
+                     activation='relu', use_bias=False)(lay4)
+
+# Batch6 = BatchNormalization(synchronized=True)(lay5)
+
+out = layers.Conv3D(1, (5), padding='same',
+                    activation='relu', use_bias=False)(lay5)
 
 
 model = Model(inputs=input1, outputs=[out])
@@ -127,17 +163,11 @@ model.summary() """
 # Training parameters
 
 
-model.compile(optimizer=Adam(lr=0.001),
+model.compile(optimizer=Adam(lr=0.0001),
               loss=MSE)
 
 
 early = EarlyStopping(patience=5)
-
-len_data=len(os.listdir(user_path+"input_nn/"))
-
-epoch = 200
-batch = 10
-steps_epoch = int(len_data/10)
 
 
 dataset = ds_gen.repeat().batch(batch)
@@ -160,5 +190,11 @@ for k in range(epoch):
     plt.xlabel('epoch')
     plt.legend(['train', 'validation'], loc='upper left')
     plt.savefig('/home/jv275250/Code_Git/ML3dRec/images/Loss')
-    
-    np.save(user_path+'images/predicted_matrix',matrice3)
+
+    np.save(user_path+'images/predicted_matrix', matrice3)
+
+    MSE_1 = np.mean((matrice1 - matrice2)**2)
+    MSE_2 = np.mean((matrice3 - matrice2)**2)
+
+    print("MSE de SART vaut", MSE_1)
+    print("MSE du CNN vaut", MSE_2)
