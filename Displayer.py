@@ -136,7 +136,7 @@ class Displayer:
         # cax = plt.axes([0.85, 0.1, 0.01, 0.8])
         # plt.colorbar(cax=cax)
         
-        liste=os.listdir("/home/jv275250/Code_Git/ML3dRec/images")
+        liste=os.listdir("/home/bl268739/Documents/ML3dRec/images")
         lengh=len(liste)
         
         
