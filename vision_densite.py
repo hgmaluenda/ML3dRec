@@ -23,14 +23,40 @@ path = '/home/jv275250/Code_Git/ML3dRec/'
 
 
 
-matrix=np.load("/home/jv275250/Code_Git/ML3dRec_broken/input_nn/sart_default _100_ite.npy",allow_pickle=True)[0]
+matrix=np.load("/home/jv275250/Code_Git/Images_Presentation/data_training_nn_36_.npy",allow_pickle=True)[3]
 matrice=Displayer(matrix, x, y, z)
 matrice.projections()
 matrice.slicer_animate()
 
 
+import numpy as np
+import matplotlib.pyplot as plt
+import uproot
 
-matrix6=np.load("/home/jv275250/Code_Git/ML3dRec/input_nn/data_training_nn_7_.npy",allow_pickle=True)[3]
+
+def vision_opacite(nom_fichier):
+    
+    
+    path='/home/jv275250/Code_Git/ML3dRec/opacities/' # absolute
+    file=str(path)+str(nom_fichier)+str('.root')
+    Array=file.reshape(100,100) # Passage 1,1,10000 à 100 100 
+    plt.matshow(Array)
+    plt.show()
+    
+    
+vision_opacite("opacity_it0_proj0")
+vision_opacite("opacity_it0_proj1")
+vision_opacite("opacity_it0_proj2")
+
+
+
+matrix=np.load("/home/jv275250/Code_Git/ML3dRec/input_nn/data_training_nn_455_.npy",allow_pickle=True)[3]
+matrice=Displayer(matrix, x, y, z)
+matrice.projections()
+
+
+
+matrix6=np.load("/home/jv275250/Code_Git/ML3dRec/prez_sart3.npy",allow_pickle=True)[3]
 matrice6=Displayer(matrix6, x, y, z)
 matrice6.projections()
 matrice.slicer_animate()
