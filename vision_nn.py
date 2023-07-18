@@ -18,6 +18,11 @@ from keras.layers import BatchNormalization
 from tensorflow.keras import Sequential, Model, Input
 from tensorflow.keras import layers
 
+
+##################################################################################################################################################################
+
+# Parameters NN and Saves
+
 user_path = '/home/jv275250/Code_Git/ML3dRec/'
 nx, ny, nz = 160, 120, 140
 input_nn = os.listdir(user_path+'input_nn/')
@@ -42,77 +47,44 @@ y = y.flatten()
 z = z.flatten()
 direction = 2
 
+##################################################################################################################################################################
 
-input1 = Input(shape=(nx, ny, nz, 1))
-
-# Batch1 = BatchNormalization(synchronized=True)(input1)
-
-lay1 = layers.Conv3D(8, (5), padding='same', input_shape=(
-    nx, ny, nz, 1), activation='relu', use_bias=False)(input1)
-
-# Batch2 = BatchNormalization(synchronized=True)(lay1)
-
-lay2 = layers.Conv3D(16, (5), padding='same',
-                     activation='relu', use_bias=False)(lay1)
-
-# Batch3 = BatchNormalization(synchronized=True)(lay2)
-
-lay3 = layers.Conv3D(32, (5), padding='same',
-                     activation='relu', use_bias=False)(lay2)
-
-# Batch4 = BatchNormalization(synchronized=True)(lay3)
-
-lay4 = layers.Conv3D(32, (5), padding='same',
-                     activation='relu', use_bias=False)(lay3)
-
-# Batch5 = BatchNormalization(synchronized=True)(lay4)
-
-lay5 = layers.Conv3D(16, (5), padding='same',
-                     activation='relu', use_bias=False)(lay4)
-
-# Batch6 = BatchNormalization(synchronized=True)(lay5)
-
-out = layers.Conv3D(1, (5), padding='same',
-                    activation='relu', use_bias=False)(lay5)
+# Architecture used
 
 
-model = Model(inputs=input1, outputs=[out])
+model = tf.keras.models.load_model(user_path+"Model_100")
 model.summary()
-
 model.compile(optimizer=Adam(lr=0.0001),
              )
 
 
+##################################################################################################################################################################
 
-path_pds = "/home/jv275250/Code_Git/ML3dRec/"
-
-# Chargez les poids dans le modèle
-checkpoint = tf.train.Checkpoint(model=model)
-checkpoint.restore(tf.train.latest_checkpoint(path_pds)).expect_partial()
+# Watch matrix here
 
 
-try:
-    model.load_weights(tf.train.latest_checkpoint(path_pds))
-    
-    model.get_weights()
-    print("Les poids ont été chargés avec succès.")
-except:
-    print("Les poids sont corrompus ou incompatibles avec le modèle.")
+for matrix_index in range(1):
 
+    X = np.load(user_path+'test_data/data_training_nn_' +
+                str(matrix_index)+"_.npy", allow_pickle=True)[3]
 
-matrix_index=148
+    Y = np.load(user_path+'test_data/data_training_nn_' +
+                str(matrix_index)+"_.npy", allow_pickle=True)[0]
 
-X = np.load(user_path+'input_nn/data_training_nn_' +
-            str(matrix_index)+"_.npy", allow_pickle=True)[3]
+    matrice1 = np.reshape(X, (nx, ny, nz))
+    display1 = Displayer(str(0), matrice1, x, y, z, direction)
+    display1.projections()
+    display1.slicer_animate()
+    plt.close()
 
-matrice1 = np.reshape(X, (nx, ny, nz))
-display1 = Displayer(str(0), matrice1, x, y, z, direction)
-display1.projections()
-plt.close()
+    matrice2 = np.reshape(Y, (nx, ny, nz))
+    display2 = Displayer(str(0), matrice2, x, y, z, direction)
+    display2.projections()
+    display2.slicer_animate()
+    plt.close()
 
-
-matrice3 = model.predict(np.reshape(matrice1, (1, nx, ny, nz, 1)))
-display3 = Displayer(str(0), matrice3, x, y, z, direction)
-display3.projections()
-
-model.save("Model_used_prez")
+    matrice3 = model.predict(np.reshape(matrice1, (1, nx, ny, nz, 1)))
+    display3 = Displayer(str(0), matrice3, x, y, z, direction)
+    display3.projections()
+    display3.slicer_animate()
+    plt.close()
