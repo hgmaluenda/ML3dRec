@@ -20,18 +20,29 @@ generate_args = {
     "min_rho": 1,
     "max_rho": 10}
 
+liste_tel=['/home/jv275250/Code_Git/ML3dRec/tomographies/graphite_bose_P3_d15.0_osd1.0_tomo_rayons_3D_nv_160_120_140.root','/home/jv275250/Code_Git/ML3dRec/tomographies/graphite_bose_P6_d15.0_osd1.0_tomo_rayons_3D_nv_160_120_140.root',
+           '/home/jv275250/Code_Git/ML3dRec/tomographies/graphite_bose_P9_d15.0_osd1.0_tomo_rayons_3D_nv_160_120_140.root','/home/jv275250/Code_Git/ML3dRec/tomographies/graphite_bose_P10_d60.0_osd1.0_tomo_rayons_3D_nv_160_120_140.root',
+           '/home/jv275250/Code_Git/ML3dRec/tomographies/graphite_dirac_P1_d15.0_osd1.0_tomo_rayons_3D_nv_160_120_140.root','/home/jv275250/Code_Git/ML3dRec/tomographies/graphite_dirac_P11_d60.0_osd1.0_tomo_rayons_3D_nv_160_120_140.root',
+           '/home/jv275250/Code_Git/ML3dRec/tomographies/graphite_einstein_P3_d15.0_osd1.0_tomo_rayons_3D_nv_160_120_140.root','/home/jv275250/Code_Git/ML3dRec/tomographies/graphite_einstein_P9_d60.0_osd1.0_tomo_rayons_3D_nv_160_120_140.root',
+           '/home/jv275250/Code_Git/ML3dRec/tomographies/graphite_einstein_P9_d60.0_osd1.0_tomo_rayons_3D_nv_160_120_140.root','/home/jv275250/Code_Git/ML3dRec/tomographies/graphite_fermi_P1_d15.0_osd1.0_tomo_rayons_3D_nv_160_120_140.root',
+           '/home/jv275250/Code_Git/ML3dRec/tomographies/graphite_fermi_P5_d15.0_osd1.0_tomo_rayons_3D_nv_160_120_140.root','/home/jv275250/Code_Git/ML3dRec/tomographies/graphite_fermi_P6_d15.0_osd1.0_tomo_rayons_3D_nv_160_120_140.root']
+
+
 
 generate_function = [
     translation_aleat, chang_densite_uniforme]
 
 
 generation_donne = Gen_data_nn(
-    model_density_path, user_path, output_path, nx, ny, nz, generate_function, generate_args)
+    model_density_path, user_path, output_path, nx, ny, nz, liste_tel,generate_function, generate_args)
 
 
-number_iteration_sart = 5
-number_file_created = 30
-num_tomo = 2
+number_iteration_sart = 200
+number_file_created = 1
+num_tomo = 12
+
+
+
 
 ########################################################
 
@@ -58,11 +69,11 @@ num_tomo = 2
 
 for i in range(number_file_created):
 
-    generation_donne.generate_new_density_model(generate_function, generate_args,
-                                                min_rho=1, max_rho=10, coeff_translation=0.1)
-    density_matrix = generation_donne.new_density_matrix
+    #generation_donne.generate_new_density_model(generate_function, generate_args,
+                                                #min_rho=1, max_rho=10, coeff_translation=0.1)
+    #density_matrix = generation_donne.new_density_matrix
 
-    # density_matrix=np.load("/home/jv275250/Code_Git/ML3dRec/Matrice_originale.npy")
+    density_matrix=np.load("/home/jv275250/Code_Git/ML3dRec/elements_separes//home/jv275250/Code_Git/ML3dRec/Matrice_originale.npy.npy")
 
     print("Matrix generated")
 

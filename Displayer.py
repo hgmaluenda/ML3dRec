@@ -7,21 +7,17 @@ import os
 voxel_size = 0.25
 scatter_size = 10  # was 7
 alpha = 0.9
+plt.switch_backend('agg')
 
 
 class Displayer:
-    def __init__(self, matrix, x, y, z, direction=2):
+    def __init__(self, name, matrix, x, y, z, direction=2):
         self.voxels = matrix.flatten()  # 1D list of the voxels
         self.x = x  # 1D list of the x position of the voxels
         self.y = y
         self.z = z
         self.direction = direction
-        
-        
-        self.name="Representation"
-        
-        
-        
+        self.name = name
 
         # self.fig = plt.figure(figsize=(10,10))
         # self.ax = self.fig.add_subplot(projection='3d')
@@ -103,7 +99,7 @@ class Displayer:
     def projections(self):
         data = self.voxels.reshape((160, 120, 140))
         vmax = max([data.sum(0).max(), data.sum(1).max(), data.sum(2).max()])
-        plt.figure(figsize=(18, 10))
+        plt.figure(figsize=(10, 10))
 
         plt.subplot(231)
         plt.subplots_adjust(bottom=0.1, left=0.01, top=0.9)
@@ -135,20 +131,15 @@ class Displayer:
         plt.subplots_adjust(bottom=0.1, right=0.83, top=0.9)
         # cax = plt.axes([0.85, 0.1, 0.01, 0.8])
         # plt.colorbar(cax=cax)
-        
-        liste=os.listdir("/home/jv275250/Code_Git/ML3dRec/images")
-        lengh=len(liste)
-        
-        
-
-        plt.show()
-        plt.savefig('images/'+self.name+'_projections'+str(lengh)+'.png')
+        indice = len(os.listdir('/home/jv275250/Code_Git/ML3dRec/images'))
+        plt.savefig('/home/jv275250/Code_Git/ML3dRec/images/' +
+                    self.name+str(indice+1))
 
     def seb_slices(self):
         data = self.voxels.reshape((160, 120, 140))
         # vmax = max([data.sum(0).max(),data.sum(1).max(),data.sum(2).max()])
 
-        fig, axs = plt.subplots(3, 2, figsize=(10, 5))
+        fig, axs = plt.subplots(3, 2, figsize=(7, 7))
 
         # def seb_slice(axis, m, M):
         #     return (axis>m) * (axis<M)
@@ -228,6 +219,10 @@ class Displayer:
 
         # plt.show()
         # plt.savefig('images/'+self.name+'_projections.png')
+        
+        indice = len(os.listdir('/home/jv275250/Code_Git/ML3dRec/images'))
+        plt.savefig('/home/jv275250/Code_Git/ML3dRec/images/' +
+                    self.name+str(indice+1))
 
     def slicer_animate(self):
         self.slicer()
@@ -247,6 +242,5 @@ class Displayer:
         for filename in figures:
             images.append(imageio.imread(filename))
             os.remove(filename)
-
-        imageio.mimsave('animations/slicer_'+self.name +
-                        '_dir'+str(self.direction)+'.gif', images)
+        indice = len(os.listdir('/home/jv275250/Code_Git/ML3dRec/animations'))
+        imageio.mimsave('animations/slicer_'+str(indice)+'.gif', images)

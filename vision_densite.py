@@ -23,15 +23,26 @@ path = '/home/jv275250/Code_Git/ML3dRec/'
 
 
 
-matrix=np.load("/home/jv275250/Code_Git/Images_Presentation/data_training_nn_36_.npy",allow_pickle=True)[3]
-matrice=Displayer(matrix, x, y, z)
-matrice.projections()
-matrice.slicer_animate()
+matrix=np.load("/home/jv275250/Code_Git/ML3dRec/Matrice_originale.npy",allow_pickle=True)
+
+for x in range(74,92):
+                for y in range(54,61):
+                    for z in range(63,71):
+                         matrix[x][y][z]=0
+                         
+np.save("matrice_trou_graph3",matrix)
+display3 = Displayer(str(0), matrix, x, y, z, direction)
+display3.projections()
+display3.seb_slices()
 
 
-import numpy as np
-import matplotlib.pyplot as plt
-import uproot
+
+
+matrix=np.load("/home/jv275250/Code_Git/ML3dRec/Vraie_mat1205_.npy",allow_pickle=True)[3]
+display3 = Displayer(str(0), matrix, x, y, z, direction)
+display3.projections()
+display3.seb_slices()
+
 
 
 def vision_opacite(nom_fichier):
@@ -50,7 +61,7 @@ vision_opacite("opacity_it0_proj2")
 
 
 
-matrix=np.load("/home/jv275250/Code_Git/ML3dRec/input_nn/data_training_nn_455_.npy",allow_pickle=True)[3]
+matrix=np.load("/home/jv275250/Code_Git/ML3dRec/input_nn/data_training_nn_1209_.npy",allow_pickle=True)[3]
 matrice=Displayer(matrix, x, y, z)
 matrice.projections()
 

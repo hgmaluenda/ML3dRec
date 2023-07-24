@@ -16,21 +16,30 @@ class Projection:
         self.nv_xyz_desc = 'nv_'+str(self.nvx) + \
             '_'+str(self.nvy)+'_'+str(self.nvz)
 
-    def load_tomo(self, lim_tomography):
-
+    def load_tomo(self, lim_tomography,liste_tomo):
+        
         tomographies = []
+        
+        if len(liste_tomo)>5:
+            tomographies = liste_tomo
+            
+        else :
+            tomo_folder = self.path_min+'tomographies/'
+            liste_folder = os.listdir(tomo_folder)
+            rd.shuffle(liste_folder)
+            for file in liste_folder:
 
-        tomo_folder = self.path_min+'tomographies/'
-        liste_folder = os.listdir(tomo_folder)
-        rd.shuffle(liste_folder)
-        for file in liste_folder:
+                if len(tomographies) < lim_tomography:
 
-            if len(tomographies) < lim_tomography:
+                    if not '.png' in file and self.nv_xyz_desc in file:
+                        tomographies.append(tomo_folder+file)
 
-                if not '.png' in file and self.nv_xyz_desc in file:
-                    tomographies.append(tomo_folder+file)
+        
 
         self.tomographies = tomographies
+        
+        if liste_tomo!=0:
+            self.tomographies= liste_tomo
 
     def load_map(self, matrice):
 

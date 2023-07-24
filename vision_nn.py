@@ -52,7 +52,7 @@ direction = 2
 # Architecture used
 
 
-model = tf.keras.models.load_model(user_path+"Model_100")
+model = tf.keras.models.load_model(user_path+"Model_U_net2_5MP")
 model.summary()
 model.compile(optimizer=Adam(lr=0.0001),
              )
@@ -65,26 +65,39 @@ model.compile(optimizer=Adam(lr=0.0001),
 
 for matrix_index in range(1):
 
-    X = np.load(user_path+'test_data/data_training_nn_' +
-                str(matrix_index)+"_.npy", allow_pickle=True)[3]
+    # X = np.load(user_path+'test_data/data_training_nn_' +
+    #             str(matrix_index)+"_.npy", allow_pickle=True)[3]
 
-    Y = np.load(user_path+'test_data/data_training_nn_' +
-                str(matrix_index)+"_.npy", allow_pickle=True)[0]
+    # Y = np.load(user_path+'test_data/data_training_nn_' +
+    #             str(matrix_index)+"_.npy", allow_pickle=True)[0]
+    
+    X = np.load("/home/jv275250/Code_Git/Image_rapport/Images_Matrice_trouée/Vraie_mat1206_.npy", allow_pickle=True)[3]
+
+    Y = np.load("/home/jv275250/Code_Git/Image_rapport/Images_Matrice_trouée/Vraie_mat1206_.npy", allow_pickle=True)[0]
+    
+    #X=np.random.normal(0, .1, (160,120,140))
+    
 
     matrice1 = np.reshape(X, (nx, ny, nz))
-    display1 = Displayer(str(0), matrice1, x, y, z, direction)
+    display1 = Displayer(str(0),matrice1, x, y, z, direction)
     display1.projections()
-    display1.slicer_animate()
+    display1.seb_slices()
+    #display1.slicer_animate()
     plt.close()
 
     matrice2 = np.reshape(Y, (nx, ny, nz))
-    display2 = Displayer(str(0), matrice2, x, y, z, direction)
+    display2 = Displayer( str(0),matrice2, x, y, z, direction)
     display2.projections()
-    display2.slicer_animate()
+    #display2.seb_slices()
+    #display2.slicer_animate()
     plt.close()
 
     matrice3 = model.predict(np.reshape(matrice1, (1, nx, ny, nz, 1)))
     display3 = Displayer(str(0), matrice3, x, y, z, direction)
     display3.projections()
-    display3.slicer_animate()
+    display3.seb_slices()
+    #display3.slicer_animate()
     plt.close()
+    
+    
+    #np.save("matrice_predite",matrice3)

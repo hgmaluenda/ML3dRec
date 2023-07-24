@@ -124,7 +124,7 @@ def translation_aleat(matrice, kw):
 
 class Gen_data_nn:
 
-    def __init__(self, model_density_path, user_path, output_path, nx, ny, nz, generate_function, generate_args):
+    def __init__(self, model_density_path, user_path, output_path, nx, ny, nz, liste_tomo,generate_function, generate_args):
 
         self.nx = nx
         self.ny = ny
@@ -132,7 +132,7 @@ class Gen_data_nn:
         self.model_density_path = model_density_path
         self.user_path = user_path
         self.output_path = output_path
-
+        self.liste_tomo=liste_tomo
         self.new_density_matrix = []
         self.opacity_used_by_sart = []
         self.tomographies_used = []
@@ -188,7 +188,7 @@ class Gen_data_nn:
         generation_opacity_used_by_sart = Projection(
             self.user_path, self.nx, self.ny, self.nz)
         generation_opacity_used_by_sart.load_map(new_density_matrix)
-        generation_opacity_used_by_sart.load_tomo(number_tomo)
+        generation_opacity_used_by_sart.load_tomo(number_tomo,self.liste_tomo)
 
         self.tomographies_used = generation_opacity_used_by_sart.tomographies
         self.model_density_project = generation_opacity_used_by_sart.model_density
