@@ -117,6 +117,35 @@ def translation_aleat(matrice, kw):
     return nouvellemat
 
 
+def make_hole(matrix,kw):
+    
+    coeff_hole = kw["coeff_hole"]
+    min_size = kw["min_size_hole"]
+    
+    size=len(np.nonzero(matrix)[0])
+    
+    if size > min_size:
+        
+        nx,ny,nz = np.shape(matrix)
+        
+        middle=rd.choice(np.transpose(np.nonzero(matrix)))
+        
+
+        coeff = coeff_hole*rd.random()
+
+        hole_size_x, hole_size_y, hole_size_z = int(np.shape(matrix)[0])*coeff, int(np.shape(
+            matrix)[1])*coeff, int(np.shape(matrix)[2])*coeff
+        
+        for i in range (int(middle[0]-hole_size_x/2),int(middle[0]+hole_size_x/2)):
+            for j in range (int(middle[1]-hole_size_y/2),int(middle[1]+hole_size_y/2)):
+                for k in range (int(middle[2]-hole_size_z/2),int(middle[2]+hole_size_z/2)):
+                    if 0 < i < nx and 0 < j < ny and 0 < k < nz:
+                        matrix[i][j][k]= 0.00120479
+        
+    
+    return matrix
+
+
 
 
 #############################################
@@ -137,6 +166,8 @@ class Gen_data_nn:
         self.opacity_used_by_sart = []
         self.tomographies_used = []
         self.density_map_sart = []
+        
+        
 
     def generate_components(self):
 
@@ -151,9 +182,8 @@ class Gen_data_nn:
             self.user_path, self.nx, self.ny, self.nz)
         generation_tomo_rn.launch()
 
-    def generate_new_density_model(self, generate_function, generate_args, min_rho, max_rho, coeff_translation):
+    def generate_new_density_model(self, generate_function, generate_args):
 
-        self.coeff_translation = coeff_translation
 
         generate_function = generate_function
         generate_args = generate_args

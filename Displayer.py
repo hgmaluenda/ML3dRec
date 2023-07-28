@@ -3,12 +3,12 @@ import matplotlib.pyplot as plt
 from matplotlib.widgets import Slider, Button
 import imageio
 import os
+from scipy import interpolate
 
 voxel_size = 0.25
 scatter_size = 10  # was 7
 alpha = 0.9
 plt.switch_backend('agg')
-
 
 class Displayer:
     def __init__(self, name, matrix, x, y, z, direction=2):
@@ -97,132 +97,165 @@ class Displayer:
         self.fig.canvas.draw_idle()
 
     def projections(self):
+
         data = self.voxels.reshape((160, 120, 140))
         vmax = max([data.sum(0).max(), data.sum(1).max(), data.sum(2).max()])
         plt.figure(figsize=(10, 10))
 
+        
+
         plt.subplot(231)
-        plt.subplots_adjust(bottom=0.1, left=0.01, top=0.9)
-        plt.imshow(data.sum(0).T[-1::-1], cmap='jet')  # , vmin=0, vmax=vmax)
+        
+        
+        plt.imshow(data.sum(0).T[-1::-1], cmap='jet',extent=(0,40,0,30), vmin=0, vmax=vmax) 
+        plt.xlabel("Axe Y(m)")
+        plt.ylabel("Axe Z(m)")
+        # , vmin=0, vmax=vmax)
         plt.title('integral(X)')
 
+
         plt.subplot(232)
-        plt.imshow(data.sum(1).T[-1::-1], cmap='jet')  # , vmin=0, vmax=vmax)
+        plt.imshow(data.sum(1).T[-1::-1], cmap='jet',extent=(0,40,0,30), vmin=0, vmax=vmax)
+        plt.xlabel("Axe X(m)")
+        plt.ylabel("Axe Z(m)" )
         plt.title('integral(Y)')
 
         plt.subplot(233)
-        plt.imshow(data.sum(2), cmap='jet')  # , vmin=0, vmax=vmax)
+        plt.imshow(data.sum(2), cmap='jet' ,extent=(0,40,0,30), vmin=0, vmax=vmax)
         plt.title('integral(Z)')
+        plt.xlabel("Axe Y(m)")
+        plt.ylabel("Axe X(m)")
+        plt.colorbar(fraction=0.046, pad=0.04)
+        
 
         plt.subplot(234)
         # , vmin=0, vmax=vmax)
-        plt.imshow(data[80, :, :].T[-1::-1], cmap='jet')
+        plt.imshow(data[80, :, :].T[-1::-1], cmap='jet',extent=(0,40,0,30))
         plt.title('X middle layer')
+        plt.xlabel("Axe Y(m)")
+        plt.ylabel("Axe Z(m)")
 
         plt.subplot(235)
         # , vmin=0, vmax=vmax)
-        plt.imshow(data[:, 60, :].T[-1::-1], cmap='jet')
+        plt.imshow(data[:, 60, :].T[-1::-1], cmap='jet',extent=(0,40,0,30))
         plt.title('Y middle layer')
+        plt.xlabel("Axe X(m)")
+        plt.ylabel("Axe Z(m)")
 
         plt.subplot(236)
-        plt.imshow(data[:, :, 70], cmap='jet')  # , vmin=0, vmax=vmax)
+        plt.imshow(data[:, :, 70], cmap='jet',extent=(0,40,0,30))  # , vmin=0, vmax=vmax)
         plt.title('Z middle layer')
+        plt.xlabel("Axe Y(m)")
+        plt.ylabel("Axe X(m)")
+        
+        plt.colorbar(fraction=0.046, pad=0.04)
+        
 
-        plt.subplots_adjust(bottom=0.1, right=0.83, top=0.9)
+        
+        
+        plt.tight_layout()
+        
         # cax = plt.axes([0.85, 0.1, 0.01, 0.8])
         # plt.colorbar(cax=cax)
+        
+
         indice = len(os.listdir('/home/jv275250/Code_Git/ML3dRec/images'))
         plt.savefig('/home/jv275250/Code_Git/ML3dRec/images/' +
-                    self.name+str(indice+1))
+                    self.name+"_Projections_"+str(indice+1),bbox_inches = 'tight', pad_inches = 0)
 
     def seb_slices(self):
+
         data = self.voxels.reshape((160, 120, 140))
-        # vmax = max([data.sum(0).max(),data.sum(1).max(),data.sum(2).max()])
+        #vmax = max([data.sum(0).max(),data.sum(1).max(),data.sum(2).max()])
 
         fig, axs = plt.subplots(3, 2, figsize=(7, 7))
 
         # def seb_slice(axis, m, M):
         #     return (axis>m) * (axis<M)
         dmin = 0.2
+        
+        s_list=[]
 
         s = self.voxels[((self.z < 12)*(self.z > 11))]
-        s = s.reshape((160, 120, -1))
+        s = s.reshape((160, 120,-1))
         s = s.mean(2).T
         s[s < dmin] = 0
-        axs[0, 0].matshow(s, vmax=2.5, vmin=0)
+        s_list.append(s)
+        axs[0, 0].imshow(s, vmax=None, vmin=0,extent=(0,40,0,30))
+        axs[0, 0].set_xlabel('Axe X(m)')   
+        axs[0, 0].set_ylabel('Axe Y(m)')
 
         s = self.voxels[((self.z < 14)*(self.z > 13))]
         s = s.reshape((160, 120, -1))
         s = s.mean(2).T
         s[s < dmin] = 0
-        axs[0, 1].matshow(s, vmax=2.5, vmin=0)
+        s_list.append(s)
+        axs[0, 1].imshow(s, vmax=None, vmin=0,extent=(0,40,0,30))
+        axs[0, 1].set_xlabel('Axe X(m)')   
+        axs[0, 1].set_ylabel('Axe Y(m)')
 
         s = self.voxels[((self.z < 17)*(self.z > 16))]
         s = s.reshape((160, 120, -1))
         s = s.mean(2).T
         s[s < dmin] = 0
-        axs[1, 0].matshow(s, vmax=2.5, vmin=0)
+        s_list.append(s)
+        axs[1, 0].imshow(s, vmax=None, vmin=0,extent=(0,40,0,30))
+        axs[1, 0].set_xlabel('Axe X(m)')   
+        axs[1, 0].set_ylabel('Axe Y(m)')
+        
 
         s = self.voxels[((self.z < 24)*(self.z > 23))]
         s = s.reshape((160, 120, -1))
         s = s.mean(2).T
         s[s < dmin] = 0
-        axs[1, 1].matshow(s, vmax=2.5, vmin=0)
+        s_list.append(s)
+        axs[1, 1].imshow(s, vmax=None, vmin=0,extent=(0,40,0,30))
+        axs[1, 1].set_xlabel('Axe X(m)')   
+        axs[1, 1].set_ylabel('Axe Y(m)')
 
         s = self.voxels[((self.z < 29)*(self.z > 28))]
         s = s.reshape((160, 120, -1))
         s = s.mean(2).T
         s[s < dmin] = 0
-        axs[2, 0].matshow(s, vmax=2.5, vmin=0)
+        s_list.append(s)
+        axs[2, 0].imshow(s, vmax=None, vmin=0,extent=(0,40,0,30))
+        axs[2, 0].set_xlabel('Axe X(m)')   
+        axs[2, 0].set_ylabel('Axe Y(m)')
 
         s = self.voxels[((self.y < 2)*(self.y > -2))]
         s = s.reshape((160, -1, 140))
         s = s.mean(1).T[::-1]
         s[s < dmin] = 0
-        axs[2, 1].matshow(s, vmax=2.5, vmin=0)
-
+        s_list.append(s)
+        axs[2, 1].imshow(s, vmax=None, vmin=0,extent=(0,40,0,30))
+        axs[2, 1].set_xlabel('Axe X(m)')   
+        axs[2, 1].set_ylabel('Axe Y(m)')
+        
+        colorbars = []    
+        u=0
         for i in range(3):
             for j in range(2):
-                axs[i, j].set_xticks([])
-                axs[i, j].set_yticks([])
+                
+                axs[i, j].set_xticks(np.arange(0, 41, 10))  # Adjust the range and step size according to your data
+                axs[i, j].set_yticks(np.arange(0, 31, 10))  # Adjust the range and step size according to your data
+                axs[i, j].set_xticklabels(np.arange(0, 41, 10))  # Adjust the range and step size according to your data
+                axs[i, j].set_yticklabels(np.arange(0, 31, 10))  # Adjust the range and step size according to your data
+                axs[i, j].set_xlabel('Axe X(m)')
+                axs[i, j].set_ylabel('Axe Y(m)')
+                axs[i, j].set_aspect('auto')
+                img = axs[i, j].imshow(s_list[u], vmax=None, vmin=0, extent=(0, 40, 0, 30))
+                colorbar = fig.colorbar(img, ax=axs[i, j], fraction=0.046, pad=0.04)
+                colorbar.set_label('Densité ')
+                colorbars.append(colorbar)
+                u=u+1
 
-        # plt.figure(figsize=(18,10))
 
-        # plt.subplot(231)
-        # plt.subplots_adjust(bottom=0.1, left=0.01, top=0.9)
-        # plt.imshow(data.sum(0).T[-1::-1], cmap='jet')#, vmin=0, vmax=vmax)
-        # plt.title('integral(X)')
-
-        # plt.subplot(232)
-        # plt.imshow(data.sum(1).T[-1::-1], cmap='jet')#, vmin=0, vmax=vmax)
-        # plt.title('integral(Y)')
-
-        # plt.subplot(233)
-        # plt.imshow(data.sum(2), cmap='jet')#, vmin=0, vmax=vmax)
-        # plt.title('integral(Z)')
-
-        # plt.subplot(234)
-        # plt.imshow(data[80,:,:].T[-1::-1], cmap='jet')#, vmin=0, vmax=vmax)
-        # plt.title('X middle layer')
-
-        # plt.subplot(235)
-        # plt.imshow(data[:,60,:].T[-1::-1], cmap='jet')#, vmin=0, vmax=vmax)
-        # plt.title('Y middle layer')
-
-        # plt.subplot(236)
-        # plt.imshow(data[:,:,70], cmap='jet')#, vmin=0, vmax=vmax)
-        # plt.title('Z middle layer')
-
-        # plt.subplots_adjust(bottom=0.1, right=0.83, top=0.9)
-        # # cax = plt.axes([0.85, 0.1, 0.01, 0.8])
-        # # plt.colorbar(cax=cax)
-
-        # plt.show()
-        # plt.savefig('images/'+self.name+'_projections.png')
         
+        
+
         indice = len(os.listdir('/home/jv275250/Code_Git/ML3dRec/images'))
         plt.savefig('/home/jv275250/Code_Git/ML3dRec/images/' +
-                    self.name+str(indice+1))
+                    self.name+"_Slices_"+str(indice+1),bbox_inches = 'tight', pad_inches = 0)
 
     def slicer_animate(self):
         self.slicer()

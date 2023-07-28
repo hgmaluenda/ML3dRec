@@ -18,7 +18,10 @@ generate_args = {
     "nz": 140,
     "coeff_translation": 0.1,
     "min_rho": 1,
-    "max_rho": 10}
+    "max_rho": 10,
+    "coeff_hole": 0.2,
+    "min_size_hole": 1000
+    }
 
 liste_tel=['/home/jv275250/Code_Git/ML3dRec/tomographies/graphite_bose_P3_d15.0_osd1.0_tomo_rayons_3D_nv_160_120_140.root','/home/jv275250/Code_Git/ML3dRec/tomographies/graphite_bose_P6_d15.0_osd1.0_tomo_rayons_3D_nv_160_120_140.root',
            '/home/jv275250/Code_Git/ML3dRec/tomographies/graphite_bose_P9_d15.0_osd1.0_tomo_rayons_3D_nv_160_120_140.root','/home/jv275250/Code_Git/ML3dRec/tomographies/graphite_bose_P10_d60.0_osd1.0_tomo_rayons_3D_nv_160_120_140.root',
@@ -30,7 +33,7 @@ liste_tel=['/home/jv275250/Code_Git/ML3dRec/tomographies/graphite_bose_P3_d15.0_
 
 
 generate_function = [
-    translation_aleat, chang_densite_uniforme]
+    translation_aleat, chang_densite_uniforme, make_hole]
 
 
 generation_donne = Gen_data_nn(
@@ -69,11 +72,11 @@ num_tomo = 12
 
 for i in range(number_file_created):
 
-    #generation_donne.generate_new_density_model(generate_function, generate_args,
-                                                #min_rho=1, max_rho=10, coeff_translation=0.1)
-    #density_matrix = generation_donne.new_density_matrix
+    generation_donne.generate_new_density_model(generate_function, generate_args,
+                                              )
+    density_matrix = generation_donne.new_density_matrix
 
-    density_matrix=np.load("/home/jv275250/Code_Git/ML3dRec/elements_separes//home/jv275250/Code_Git/ML3dRec/Matrice_originale.npy.npy")
+    #density_matrix=np.load("/home/jv275250/Code_Git/ML3dRec/Matrice_originale.npy")
 
     print("Matrix generated")
 
