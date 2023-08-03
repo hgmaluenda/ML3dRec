@@ -19,9 +19,16 @@ generate_args = {
     "coeff_translation": 0.1,
     "min_rho": 1,
     "max_rho": 10,
-    "coeff_hole": 0.2,
-    "min_size_hole": 1000
+    "coeff_hole": 0.10,
+    "min_size_hole": 1000,
+    "number_hole": 10,
+    "minimum_size": 1000,
+    "gradient_affaissement": 0.15,
+    "angle_rot_max":40,
+    "angle_rot_min":0
     }
+
+
 
 liste_tel=['/home/jv275250/Code_Git/ML3dRec/tomographies/graphite_bose_P3_d15.0_osd1.0_tomo_rayons_3D_nv_160_120_140.root','/home/jv275250/Code_Git/ML3dRec/tomographies/graphite_bose_P6_d15.0_osd1.0_tomo_rayons_3D_nv_160_120_140.root',
            '/home/jv275250/Code_Git/ML3dRec/tomographies/graphite_bose_P9_d15.0_osd1.0_tomo_rayons_3D_nv_160_120_140.root','/home/jv275250/Code_Git/ML3dRec/tomographies/graphite_bose_P10_d60.0_osd1.0_tomo_rayons_3D_nv_160_120_140.root',
@@ -33,11 +40,14 @@ liste_tel=['/home/jv275250/Code_Git/ML3dRec/tomographies/graphite_bose_P3_d15.0_
 
 
 generate_function = [
-    translation_aleat, chang_densite_uniforme, make_hole]
+translation_aleat,rotate,affaissement,chang_densite_uniforme]
+
+post_function = [
+ make_hole]
 
 
 generation_donne = Gen_data_nn(
-    model_density_path, user_path, output_path, nx, ny, nz, liste_tel,generate_function, generate_args)
+    model_density_path, user_path, output_path, nx, ny, nz, liste_tel,generate_function, generate_args,post_function)
 
 
 number_iteration_sart = 200
@@ -47,7 +57,7 @@ num_tomo = 12
 
 
 
-########################################################
+# #######################################################
 
 # liste_components = user_path+"composant_separes"
 
@@ -58,7 +68,7 @@ num_tomo = 12
 
 # print("Generation_component finished")
 
-#######################################################
+# ######################################################
 
 # liste_tomo = user_path+"tomographies"
 # nb_tomo = len(os.listdir(liste_tomo))
@@ -72,11 +82,14 @@ num_tomo = 12
 
 for i in range(number_file_created):
 
-    generation_donne.generate_new_density_model(generate_function, generate_args,
-                                              )
+    generation_donne.generate_new_density_model(generate_function, generate_args,post_function)
+                                             
     density_matrix = generation_donne.new_density_matrix
 
-    #density_matrix=np.load("/home/jv275250/Code_Git/ML3dRec/Matrice_originale.npy")
+    #density_matrix=np.load("/home/jv275250/Code_Git/Matrice_speciales/Matrice_moy_250.npy")
+  
+    
+    X=density_matrix
 
     print("Matrix generated")
 

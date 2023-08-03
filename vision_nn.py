@@ -85,18 +85,26 @@ for matrix_index in range(1):
     # Y = np.load(user_path+'test_data/data_training_nn_' +
     #             str(matrix_index)+"_.npy", allow_pickle=True)[0]
     
-    Mat=np.load("/home/jv275250/Code_Git/Matrice_speciales/Matrice_originale.npy",allow_pickle=True)
+    Mat=np.load("/home/jv275250/Code_Git/ML3dRec/input_nn/data_training_nn_2_2_.npy",allow_pickle=True)
+    
+    
     #Mat== np.load(user_path+'test_data/data_training_nn_' + str(matrix_index)+"_.npy", allow_pickle=True)[0]
     
-    X = Mat/10
+    X = Mat[3]/10
 
-    Y = Mat/10
+    Y = Mat[0]/10
     
-    #X=np.random.normal(0, .1, (160,120,140))
+    
+    # plt.imshow(X.reshape(
+    # (-1, 35000)).reshape((-1, 100, 100),).reshape((-1, 100)),extent=(0,1,0,1*35))
+    # plt.ylabel("Tan θ (rad)")
+    # plt.xlabel("Tan Φ (rad)")
+    
+    plt.show()
     
 
     matrice_x = np.reshape(X, (nx, ny, nz))
-    matrice_x=10*matrice_x
+    #matrice_x=10*matrice_x
     display1 = Displayer("SART",matrice_x, x, y, z, direction)
     display1.projections()
     display1.seb_slices()
@@ -123,7 +131,7 @@ for matrix_index in range(1):
     plt.figure()
     plt.hist(np.reshape(matrice_x,nx*ny*nz),bins='auto')
     plt.ylabel("Occurence")
-    plt.xlabel("Density Prodecited [Kg.m^3]")
+    plt.xlabel("Density Predicted [Kg.m^3]")
     plt.yscale("log")
     plt.xlim((-0.5,10.5))
     plt.show()
@@ -135,7 +143,7 @@ for matrix_index in range(1):
     plt.figure()
     plt.hist(np.reshape(matrice_y,nx*ny*nz),bins='auto')
     plt.ylabel("Occurence")
-    plt.xlabel("Density Prodecited [Kg.m^3]")
+    plt.xlabel("Density Predicted [Kg.m^3]")
     plt.yscale("log")
     plt.xlim((-0.5,10.5))
     plt.show()
@@ -147,7 +155,7 @@ for matrix_index in range(1):
     plt.figure()
     plt.hist(np.reshape(matrice_pred,nx*ny*nz),bins='auto')
     plt.ylabel("Occurence")
-    plt.xlabel("Density Prodecited [Kg.m^3]")
+    plt.xlabel("Density Predicted [Kg.m^3]")
     plt.yscale("log")
     plt.xlim((-0.5,10.5))
     plt.savefig(user_path+"/images/matrice_neural_network_hist")
