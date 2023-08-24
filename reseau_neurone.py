@@ -238,7 +238,6 @@ matrix_model_test = np.reshape(matrix_model, (nx, ny, nz))
 
 for k in range(epoch):
 
-
     history = model.fit(train_dataset,  epochs=1, shuffle=True, verbose=1,
                         callbacks=[
                             early], steps_per_epoch=steps_epoch, validation_data=val_dataset,
@@ -297,12 +296,12 @@ for k in range(epoch):
     diff_mat_train = matrix_predicted_test - matrix_input_test
     display5 = Displayer(
         "Difference_matrice_sortie_entree_test", diff_mat_train, x, y, z, direction)
-    #display5.projections()
+    # display5.projections()
 
     diff_mat = matrix_predicted - matrix_input
     display6 = Displayer("Difference_matrice_sortie_entree",
                          diff_mat, x, y, z, direction)
-    #display6.projections()
+    # display6.projections()
 
     model.save("Model")
 

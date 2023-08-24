@@ -7,9 +7,14 @@ nx, ny, nz = 160, 120, 140
 
 
 user_path = "/home/jv275250/Code_Git/ML3dRec/"
-# maps/G2_VoxelMaxDensity_50mm_woCoordinates.root
+# model_density_path = user_path + "maps/G2_VoxelMaxDensity_50mm_woCoordinates.root"
 model_density_path = user_path + "maps/G2_VoxelMaxDensity_250mm_woCoordinates.root"
 output_path = user_path + "input_nn/"
+
+input_nn = user_path+"input_file"
+if not os.path.exists(input_nn):
+    os.makedirs(input_nn)
+    print("Folder made")
 
 
 generate_args = {
@@ -24,37 +29,33 @@ generate_args = {
     "number_hole": 10,
     "minimum_size": 1000,
     "gradient_affaissement": 0.15,
-    "angle_rot_max":40,
-    "angle_rot_min":0
-    }
+    "angle_rot_max": 40,
+    "angle_rot_min": 0
+}
 
 
-
-liste_tel=['/home/jv275250/Code_Git/ML3dRec/tomographies/graphite_bose_P3_d15.0_osd1.0_tomo_rayons_3D_nv_160_120_140.root','/home/jv275250/Code_Git/ML3dRec/tomographies/graphite_bose_P6_d15.0_osd1.0_tomo_rayons_3D_nv_160_120_140.root',
-           '/home/jv275250/Code_Git/ML3dRec/tomographies/graphite_bose_P9_d15.0_osd1.0_tomo_rayons_3D_nv_160_120_140.root','/home/jv275250/Code_Git/ML3dRec/tomographies/graphite_bose_P10_d60.0_osd1.0_tomo_rayons_3D_nv_160_120_140.root',
-           '/home/jv275250/Code_Git/ML3dRec/tomographies/graphite_dirac_P1_d15.0_osd1.0_tomo_rayons_3D_nv_160_120_140.root','/home/jv275250/Code_Git/ML3dRec/tomographies/graphite_dirac_P11_d60.0_osd1.0_tomo_rayons_3D_nv_160_120_140.root',
-           '/home/jv275250/Code_Git/ML3dRec/tomographies/graphite_einstein_P3_d15.0_osd1.0_tomo_rayons_3D_nv_160_120_140.root','/home/jv275250/Code_Git/ML3dRec/tomographies/graphite_einstein_P9_d60.0_osd1.0_tomo_rayons_3D_nv_160_120_140.root',
-           '/home/jv275250/Code_Git/ML3dRec/tomographies/graphite_einstein_P9_d60.0_osd1.0_tomo_rayons_3D_nv_160_120_140.root','/home/jv275250/Code_Git/ML3dRec/tomographies/graphite_fermi_P1_d15.0_osd1.0_tomo_rayons_3D_nv_160_120_140.root',
-           '/home/jv275250/Code_Git/ML3dRec/tomographies/graphite_fermi_P5_d15.0_osd1.0_tomo_rayons_3D_nv_160_120_140.root','/home/jv275250/Code_Git/ML3dRec/tomographies/graphite_fermi_P6_d15.0_osd1.0_tomo_rayons_3D_nv_160_120_140.root']
-
+liste_tel = ['/home/jv275250/Code_Git/ML3dRec/tomographies/graphite_bose_P3_d15.0_osd1.0_tomo_rayons_3D_nv_160_120_140.root', '/home/jv275250/Code_Git/ML3dRec/tomographies/graphite_bose_P6_d15.0_osd1.0_tomo_rayons_3D_nv_160_120_140.root',
+             '/home/jv275250/Code_Git/ML3dRec/tomographies/graphite_bose_P9_d15.0_osd1.0_tomo_rayons_3D_nv_160_120_140.root', '/home/jv275250/Code_Git/ML3dRec/tomographies/graphite_bose_P10_d60.0_osd1.0_tomo_rayons_3D_nv_160_120_140.root',
+             '/home/jv275250/Code_Git/ML3dRec/tomographies/graphite_dirac_P1_d15.0_osd1.0_tomo_rayons_3D_nv_160_120_140.root', '/home/jv275250/Code_Git/ML3dRec/tomographies/graphite_dirac_P11_d60.0_osd1.0_tomo_rayons_3D_nv_160_120_140.root',
+             '/home/jv275250/Code_Git/ML3dRec/tomographies/graphite_einstein_P3_d15.0_osd1.0_tomo_rayons_3D_nv_160_120_140.root', '/home/jv275250/Code_Git/ML3dRec/tomographies/graphite_einstein_P9_d60.0_osd1.0_tomo_rayons_3D_nv_160_120_140.root',
+             '/home/jv275250/Code_Git/ML3dRec/tomographies/graphite_einstein_P9_d60.0_osd1.0_tomo_rayons_3D_nv_160_120_140.root', '/home/jv275250/Code_Git/ML3dRec/tomographies/graphite_fermi_P1_d15.0_osd1.0_tomo_rayons_3D_nv_160_120_140.root',
+             '/home/jv275250/Code_Git/ML3dRec/tomographies/graphite_fermi_P5_d15.0_osd1.0_tomo_rayons_3D_nv_160_120_140.root', '/home/jv275250/Code_Git/ML3dRec/tomographies/graphite_fermi_P6_d15.0_osd1.0_tomo_rayons_3D_nv_160_120_140.root']
 
 
 generate_function = [
-translation_aleat,rotate,affaissement,chang_densite_uniforme]
+    rotate, chang_densite_uniforme, translation_aleat, affaissement]  # order is important
 
 post_function = [
- make_hole]
+    make_hole]
 
 
 generation_donne = Gen_data_nn(
-    model_density_path, user_path, output_path, nx, ny, nz, liste_tel,generate_function, generate_args,post_function)
+    model_density_path, user_path, output_path, nx, ny, nz, liste_tel, generate_function, generate_args, post_function)
 
 
 number_iteration_sart = 200
 number_file_created = 1
 num_tomo = 12
-
-
 
 
 # #######################################################
@@ -82,14 +83,21 @@ num_tomo = 12
 
 for i in range(number_file_created):
 
-    generation_donne.generate_new_density_model(generate_function, generate_args,post_function)
-                                             
+    generation_donne.generate_new_density_model(
+        generate_function, generate_args, post_function)  # if create from original model
+
     density_matrix = generation_donne.new_density_matrix
 
-    #density_matrix=np.load("/home/jv275250/Code_Git/Matrice_speciales/Matrice_moy_250.npy")
-  
-    
-    X=density_matrix
+    # density_matrix=np.load("/home/jv275250/Code_Git/Matrice_speciales/Matrice_moy_250.npy") # Load certain file
+
+    # if SART on root file
+
+    # opacite = []
+    # opacite.append(str(
+    #     "/home/jv275250/Code_Git/matrice_speciales/Kheops_VoxelDensity_2000m_woCoordinates.root"))
+    # opa_root = uproot.open(opacite[-1])  # FIchier charge
+    # extract = np.array(opa_root['Density'])  # Passage 10000 à 100 100
+    # density_matrix = extract.reshape(160, 120, 140, order='F')
 
     print("Matrix generated")
 

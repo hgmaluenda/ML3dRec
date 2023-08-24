@@ -16,30 +16,37 @@ class Projection:
         self.nv_xyz_desc = 'nv_'+str(self.nvx) + \
             '_'+str(self.nvy)+'_'+str(self.nvz)
 
-    def load_tomo(self, lim_tomography,liste_tomo):
-        
+    def load_tomo(self, lim_tomography, liste_tomo):
+
         tomographies = []
-        
-        if len(liste_tomo)>5:
-            tomographies = liste_tomo
-            
-        else :
-            tomo_folder = self.path_min+'tomographies/'
-            liste_folder = os.listdir(tomo_folder)
-            rd.shuffle(liste_folder)
-            for file in liste_folder:
 
-                if len(tomographies) < lim_tomography:
+        tomo_folder = self.path_min+'tomographies/'
+        liste_folder = os.listdir(tomo_folder)
+        rd.shuffle(liste_folder)
+        for file in liste_folder:
 
-                    if not '.png' in file and self.nv_xyz_desc in file:
-                        tomographies.append(tomo_folder+file)
+            if len(tomographies) < lim_tomography:
 
-        
+                if not '.png' in file and self.nv_xyz_desc in file:
+                    tomographies.append(tomo_folder+file)
+
+        # if liste_tomo==[]:
+
+        #     tomo_folder = self.path_min+'tomographies/'
+        #     liste_folder = os.listdir(tomo_folder)
+        #     rd.shuffle(liste_folder)
+        #     for file in liste_folder:
+
+        #         if len(tomographies) < lim_tomography:
+
+        #             if not '.png' in file and self.nv_xyz_desc in file:
+        #                 tomographies.append(tomo_folder+file)
+        #     tomographies = liste_tomo
+
+        # else :
+        #     tomographies = liste_tomo
 
         self.tomographies = tomographies
-        
-        if liste_tomo!=0:
-            self.tomographies= liste_tomo
 
     def load_map(self, matrice):
 
@@ -87,11 +94,3 @@ class Projection:
 
         # np.savetxt(self.path_min+"list_tomo_ray3D/tomography_"+str(self.indice)+"_telescope.txt",
         #            np.array(self.copy_tomo), fmt='%s')  # Sauvegarde dans l'ordre, les telescopes utilises
-
-
-# user_path=user_path = "/home/jv275250/Code_Git/ML3dRec/"
-
-# generation_opacite = Sart_1ite(user_path)
-# generation_opacite.load_map()
-# generation_opacite.load_tomo()
-# generation_opacite.launch()

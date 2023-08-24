@@ -44,90 +44,75 @@ class Gen_components:
 
     def enrengistre_sous_matrice(self):
 
-        def separation_spatiale_ile(matrice):
+        def dfs(matrice, x, y, z, visited):
+            coord = [(x, y, z)]
+            visited[x][y][z] = True
+            island = []
 
-            def dfs(matrice, x, y, z):
-                coord = [(x, y, z)]
-                visited[x][y][z] = True
-                island = []
+            while coord:
+                x, y, z = coord.pop()
+                island.append((x, y, z))
 
-                while coord:
-                    x, y, z = coord.pop()
-                    island.append((x, y, z))
+                neighbors = [[x-1, y-1, z-1],
+                             [x-1, y-1, z],
+                             [x-1, y-1, z+1],
+                             [x-1, y, z-1],
+                             [x-1,  y, z],
+                             [x-1, y, z+1],
+                             [x-1, y+1, z-1],
+                             [x-1, y+1, z],
+                             [x-1, y+1, z+1],
+                             [x, y-1, z-1],
+                             [x, y-1, z],
+                             [x, y-1, z+1],
+                             [x, y, z-1],
+                             [x, y, z+1],
+                             [x, y+1, z-1],
+                             [x, y+1, z],
+                             [x, y+1, z+1],
+                             [x+1, y-1, z-1],
+                             [x+1, y-1, z],
+                             [x+1, y-1, z+1],
+                             [x+1, y, z-1],
+                             [x+1, y, z],
+                             [x+1, y, z+1],
+                             [x+1, y+1, z-1],
+                             [x+1, y+1, z],
+                             [x+1, y+1, z+1]]
 
-                    neighbors = [[x-1, y-1, z-1],
-                                 [x-1, y-1, z],
-                                 [x-1, y-1, z+1],
-                                 [x-1, y, z-1],
-                                 [x-1,  y, z],
-                                 [x-1, y, z+1],
-                                 [x-1, y+1, z-1],
-                                 [x-1, y+1, z],
-                                 [x-1, y+1, z+1],
-                                 [x, y-1, z-1],
-                                 [x, y-1, z],
-                                 [x, y-1, z+1],
-                                 [x, y, z-1],
-                                 [x, y, z+1],
-                                 [x, y+1, z-1],
-                                 [x, y+1, z],
-                                 [x, y+1, z+1],
-                                 [x+1, y-1, z-1],
-                                 [x+1, y-1, z],
-                                 [x+1, y-1, z+1],
-                                 [x+1, y, z-1],
-                                 [x+1, y, z],
-                                 [x+1, y, z+1],
-                                 [x+1, y+1, z-1],
-                                 [x+1, y+1, z],
-                                 [x+1, y+1, z+1]]
+                for nx, ny, nz in neighbors:
+                    if 0 <= nx < len(matrice) and 0 <= ny < len(matrice[0]) and 0 <= nz < len(matrice[0][0]) and matrice[nx][ny][nz] == 1 and not visited[nx][ny][nz]:
+                        coord.append((nx, ny, nz))
+                        visited[nx][ny][nz] = True
 
-                    for nx, ny, nz in neighbors:
-                        if 0 <= nx < len(matrice) and 0 <= ny < len(matrice[0]) and 0 <= nz < len(matrice[0][0]) and matrice[nx][ny][nz] == 1 and not visited[nx][ny][nz]:
-                            coord.append((nx, ny, nz))
-                            visited[nx][ny][nz] = True
-
-                return island
-
-            islands = []
-            visited = [[[False for _ in range(len(matrice[0][0]))] for _ in range(
-                len(matrice[0]))] for _ in range(len(matrice))]
-
-            for x in range(len(matrice)):
-                for y in range(len(matrice[0])):
-                    for z in range(len(matrice[0][0])):
-                        if matrice[x][y][z] == True and not visited[x][y][z]:
-                            island = dfs(matrice, x, y, z)
-                            islands.append(island)
-
-            mat_element = []
-
-            for island in islands:
-
-                matrice_ile = [[[0 for _ in range(len(matrice[0][0]))] for _ in range(
-                    len(matrice[0]))] for _ in range(len(matrice))]
-
-                for coord in island:
-                    x, y, z = coord
-                    matrice_ile[x][y][z] = matrice[x][y][z]
-
-                mat_element.append(matrice_ile)
-
-            return mat_element
+            return island
 
         path = self.user_path+'elements_separes/'
         ext = ('.npy',)
+        print("Début")
         for files in os.listdir(path):
             if files.endswith(ext):
                 matrice_elem = np.load(path+files)
-                mat_separee = separation_spatiale_ile(matrice_elem)
+                print("Load")
+                visited = [[[False for _ in range(len(matrice_elem[0][0]))] for _ in range(
+                    len(matrice_elem[0]))] for _ in range(len(matrice_elem))]
 
-                for k in range(len(mat_separee)):
-                    np.save(self.user_path+"composant_separes/" +
-                            str(files.split(".")[0])+"_composant_"+str(k), mat_separee[k])
+                island_index = 0
+                for x in range(len(matrice_elem)):
+                    for y in range(len(matrice_elem[0])):
+                        for z in range(len(matrice_elem[0][0])):
+                            if matrice_elem[x][y][z] == 1 and not visited[x][y][z]:
+                                island = dfs(matrice_elem, x, y, z, visited)
+                                island_index += 1
 
-            else:
-                continue
+                                matrice_ile = np.zeros_like(matrice_elem)
+
+                                for coord in island:
+                                    xx, yy, zz = coord
+                                    matrice_ile[xx][yy][zz] = matrice_elem[xx][yy][zz]
+
+                                np.save(self.user_path + "composant_separes/" +
+                                        str(files.split(".")[0]) + "_composant_" + str(island_index), matrice_ile)
 
 
 """ nx, ny, nz = 160, 120, 140

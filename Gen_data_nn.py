@@ -74,74 +74,79 @@ def display_tomo(title, opacity, muonflux, os_muonflux, distmat_red, distmat_col
 
 
 def padding_gen(center, size, for_cropping=False):
-    left = max(0,size-2*center)
-    right = max(0,-size+2*center)
+    left = max(0, size-2*center)
+    right = max(0, -size+2*center)
     if for_cropping:
-        if left==0: left = None
+        if left == 0:
+            left = None
         right = -right
-        if right==0: right = None
+        if right == 0:
+            right = None
     return [left, right]
 
 
-def rotate(matrix,kw):
-    
-    
-    minimum_size_=kw["minimum_size"]
+def rotate(matrix, kw):
+
+    minimum_size_ = kw["minimum_size"]
     if len(np.transpose(np.nonzero(matrix))) > minimum_size_:
-        max_angle=kw["angle_rot_max"]
-        min_angle=kw["angle_rot_min"]
-        
-        
-        degrees=rd.uniform(min_angle,max_angle)
-        axis=rd.choice([0,1,2])
-        center=rd.choice(np.transpose(np.nonzero(matrix)))
-        
-        
-        
-        assert axis in [0,1,2]
+        max_angle = kw["angle_rot_max"]
+        min_angle = kw["angle_rot_min"]
+
+        degrees = rd.uniform(min_angle, max_angle)
+        axis = rd.choice([0, 1, 2])
+        center = rd.choice(np.transpose(np.nonzero(matrix)))
+
+        assert axis in [0, 1, 2]
         padding = [
-            padding_gen(center[0], matrix.shape[0]) if axis != 0 else [0,0],
-            padding_gen(center[1], matrix.shape[1]) if axis != 1 else [0,0],
-            padding_gen(center[2], matrix.shape[2]) if axis != 2 else [0,0],]
+            padding_gen(center[0], matrix.shape[0]) if axis != 0 else [0, 0],
+            padding_gen(center[1], matrix.shape[1]) if axis != 1 else [0, 0],
+            padding_gen(center[2], matrix.shape[2]) if axis != 2 else [0, 0],]
 
         cropping = [
-            padding_gen(center[0], matrix.shape[0], for_cropping=True) if axis != 0 else [0,0],
-            padding_gen(center[1], matrix.shape[1], for_cropping=True) if axis != 1 else [0,0],
-            padding_gen(center[2], matrix.shape[2], for_cropping=True) if axis != 2 else [0,0],]
-        
+            padding_gen(center[0], matrix.shape[0],
+                        for_cropping=True) if axis != 0 else [0, 0],
+            padding_gen(center[1], matrix.shape[1],
+                        for_cropping=True) if axis != 1 else [0, 0],
+            padding_gen(center[2], matrix.shape[2], for_cropping=True) if axis != 2 else [0, 0],]
+
         extd_matrix = np.pad(matrix, padding, 'constant')
 
         rotated_matrix = np.zeros_like(extd_matrix)
-        
-        
+
         for i in range(extd_matrix.shape[axis]):
-            mat_slice = extd_matrix[i,:,:] if axis==0 else (extd_matrix[:,i,:] if axis==1 else extd_matrix[:,:,i])
-            rotated_slice = scipy_rotate(mat_slice, angle=degrees, reshape=False)
-            
-            if axis==0: rotated_matrix[i,:,:] = rotated_slice
-            if axis==1: rotated_matrix[:,i,:] = rotated_slice
-            if axis==2: rotated_matrix[:,:,i] = rotated_slice
+            mat_slice = extd_matrix[i, :, :] if axis == 0 else (
+                extd_matrix[:, i, :] if axis == 1 else extd_matrix[:, :, i])
+            rotated_slice = scipy_rotate(
+                mat_slice, angle=degrees, reshape=False)
+
+            if axis == 0:
+                rotated_matrix[i, :, :] = rotated_slice
+            if axis == 1:
+                rotated_matrix[:, i, :] = rotated_slice
+            if axis == 2:
+                rotated_matrix[:, :, i] = rotated_slice
 
         R = np.zeros_like(matrix)
-        
-        if axis == 0 :
+
+        if axis == 0:
             for i in range(R.shape[axis]):
-                R[i,:,:] = rotated_matrix[padding[0][0]+i, cropping[1][0]:cropping[1][1], cropping[2][0]:cropping[2][1]]
-        elif axis == 1 :
+                R[i, :, :] = rotated_matrix[padding[0][0]+i, cropping[1]
+                                            [0]:cropping[1][1], cropping[2][0]:cropping[2][1]]
+        elif axis == 1:
             for i in range(R.shape[axis]):
-                R[:,i,:] = rotated_matrix[cropping[0][0]:cropping[0][1], padding[1][0]+i, cropping[2][0]:cropping[2][1]]
-        else : # axis==2
+                R[:, i, :] = rotated_matrix[cropping[0][0]:cropping[0]
+                                            [1], padding[1][0]+i, cropping[2][0]:cropping[2][1]]
+        else:  # axis==2
             for i in range(R.shape[axis]):
-                R[:,:,i] = rotated_matrix[cropping[0][0]:cropping[0][1], cropping[1][0]:cropping[1][1], padding[2][0]+i]
-        
+                R[:, :, i] = rotated_matrix[cropping[0][0]:cropping[0]
+                                            [1], cropping[1][0]:cropping[1][1], padding[2][0]+i]
+
         print("Rot")
-        R=R/np.max(R)
-        R[R<0]=0
+        R = R/np.max(R)
+        R[R < 0] = 0
         return R
     else:
         return matrix
-    
-    
 
 
 def chang_densite_uniforme(matrice, kw):
@@ -188,63 +193,61 @@ def translation_aleat(matrice, kw):
     return nouvellemat
 
 
-def make_hole(matrix,kw):
-    
+def make_hole(matrix, kw):
+
     coeff_hole = kw["coeff_hole"]
     min_size = kw["min_size_hole"]
-    nb_hole= kw["number_hole"]
-    
-    size=len(np.nonzero(matrix)[0])
-    
-    for k in range (nb_hole):
-        
+    nb_hole = kw["number_hole"]
+
+    size = len(np.nonzero(matrix)[0])
+
+    for k in range(nb_hole):
+
         if size > min_size:
-            
-            nx,ny,nz = np.shape(matrix)
-            
-            middle=rd.choice(np.transpose(np.nonzero(matrix)))
-            
+
+            nx, ny, nz = np.shape(matrix)
+
+            middle = rd.choice(np.transpose(np.nonzero(matrix)))
 
             coeff = coeff_hole*rd.random()
 
             hole_size_x, hole_size_y, hole_size_z = int(np.shape(matrix)[0])*coeff, int(np.shape(
                 matrix)[1])*coeff, int(np.shape(matrix)[2])*coeff
-            
-            for i in range (int(middle[0]-hole_size_x/2),int(middle[0]+hole_size_x/2)):
-                for j in range (int(middle[1]-hole_size_y/2),int(middle[1]+hole_size_y/2)):
-                    for k in range (int(middle[2]-hole_size_z/2),int(middle[2]+hole_size_z/2)):
+
+            for i in range(int(middle[0]-hole_size_x/2), int(middle[0]+hole_size_x/2)):
+                for j in range(int(middle[1]-hole_size_y/2), int(middle[1]+hole_size_y/2)):
+                    for k in range(int(middle[2]-hole_size_z/2), int(middle[2]+hole_size_z/2)):
                         if 0 < i < nx and 0 < j < ny and 0 < k < nz:
-                            matrix[i][j][k]= 0.00120479
+                            matrix[i][j][k] = 0.00120479
             print("Trou réalisé")
-        
-    
+
     return matrix
 
-def affaissement(matrix,kw):
-    
+
+def affaissement(matrix, kw):
+
     minimum_size_affaissement = kw["minimum_size"]
     gradient_affaissement = kw["gradient_affaissement"]
-    
-    pos=np.nonzero(matrix)
-    
-    if len(np.transpose(np.nonzero(matrix))) > minimum_size_affaissement:
-        x_min=np.min(pos[0])
-        x_max=np.max(pos[0])
-        y_min=np.min(pos[1])
-        y_max=np.max(pos[1])
-        z_min=np.min(pos[2])
-        z_max=np.max(pos[2])
-        diffz=z_max-z_min
-        
-        for x in range(x_min,x_max):
-            for y in range (y_min,y_max):
-                for z in range (z_min,z_max):
-                    matrix[x][y][z]= matrix[x][y][z]*(2*gradient_affaissement/(diffz)*(z-z_min)+(1-gradient_affaissement))
-                    
-        
-    
-    return matrix
 
+    pos = np.nonzero(matrix)
+
+    if len(np.transpose(np.nonzero(matrix))) > minimum_size_affaissement:
+        x_min = np.min(pos[0])
+        x_max = np.max(pos[0])
+        y_min = np.min(pos[1])
+        y_max = np.max(pos[1])
+        z_min = np.min(pos[2])
+        z_max = np.max(pos[2])
+        diffz = z_max-z_min
+
+        for x in range(x_min, x_max):
+            for y in range(y_min, y_max):
+                for z in range(z_min, z_max):
+                    matrix[x][y][z] = matrix[x][y][z] * \
+                        (2*gradient_affaissement/(diffz) *
+                         (z-z_min)+(1-gradient_affaissement))
+
+    return matrix
 
 
 #############################################
@@ -252,7 +255,7 @@ def affaissement(matrix,kw):
 
 class Gen_data_nn:
 
-    def __init__(self, model_density_path, user_path, output_path, nx, ny, nz, liste_tomo,generate_function, generate_args,post_function):
+    def __init__(self, model_density_path, user_path, output_path, nx, ny, nz, liste_tomo, generate_function, generate_args, post_function):
 
         self.nx = nx
         self.ny = ny
@@ -260,13 +263,11 @@ class Gen_data_nn:
         self.model_density_path = model_density_path
         self.user_path = user_path
         self.output_path = output_path
-        self.liste_tomo=liste_tomo
+        self.liste_tomo = liste_tomo
         self.new_density_matrix = []
         self.opacity_used_by_sart = []
         self.tomographies_used = []
         self.density_map_sart = []
-        
-        
 
     def generate_components(self):
 
@@ -281,16 +282,11 @@ class Gen_data_nn:
             self.user_path, self.nx, self.ny, self.nz)
         generation_tomo_rn.launch()
 
-    def generate_new_density_model(self, generate_function, generate_args,post_function):
-
-
-
-
-
+    def generate_new_density_model(self, generate_function, generate_args, post_function):
 
         generate_function = generate_function
         generate_args = generate_args
-        post_function=post_function
+        post_function = post_function
 
         path_composant = self.user_path+"composant_separes/"
 
@@ -299,7 +295,7 @@ class Gen_data_nn:
         lengh = len(liste_composant_)
 
         matrix_to_fill = np.zeros((self.nx, self.ny, self.nz))
-        mmm=np.zeros((self.nx, self.ny, self.nz))
+        mmm = np.zeros((self.nx, self.ny, self.nz))
 
         for k in range(lengh):
 
@@ -311,33 +307,26 @@ class Gen_data_nn:
                 for i in range(len(generate_function)):
                     matrice_to_modify = generate_function[i](
                         matrice_to_modify, generate_args)
-                                
 
-                matrix_to_fill = matrix_to_fill + matrice_to_modify 
+                matrix_to_fill = matrix_to_fill + matrice_to_modify
                 #     (matrix_to_fill == False)*(matrice_to_modify)
-                
-                mmm =  mmm+ (matrice_to_modify>0.00120479)
-                
-                
+
+                mmm = mmm + (matrice_to_modify > 0.00120479)
+
         for f in range(len(post_function)):
-            matrix_to_fill=post_function[f](matrix_to_fill,generate_args)
+            matrix_to_fill = post_function[f](matrix_to_fill, generate_args)
         matrix_to_fill[matrix_to_fill == 0] = 0.00120479
-        mmm[mmm==0]=1
-        matrix_to_fill=matrix_to_fill/mmm
-        
+        mmm[mmm == 0] = 1
+        matrix_to_fill = matrix_to_fill/mmm
+
         self.new_density_matrix = matrix_to_fill
-        
-        
-        
-        
-        
 
     def generate_opacity_used_by_sart(self, new_density_matrix, number_tomo):
 
         generation_opacity_used_by_sart = Projection(
             self.user_path, self.nx, self.ny, self.nz)
         generation_opacity_used_by_sart.load_map(new_density_matrix)
-        generation_opacity_used_by_sart.load_tomo(number_tomo,self.liste_tomo)
+        generation_opacity_used_by_sart.load_tomo(number_tomo, self.liste_tomo)
 
         self.tomographies_used = generation_opacity_used_by_sart.tomographies
         self.model_density_project = generation_opacity_used_by_sart.model_density

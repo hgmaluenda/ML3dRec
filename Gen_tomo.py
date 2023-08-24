@@ -134,11 +134,3 @@ class Gen_tomo():
                         root_file['T']['distmat_ysm'].array()).flatten()
                     display_tomo(self.tomographies_processed[-1], opacity, muonflux,
                                  os_muonflux, distmat_red, distmat_col, distmat_ysm)
-
-# nx, ny, nz = 160, 120, 140
-# user_path = "/home/jv275250/Code_Git/ML3dRec/"
-# model_density_path = user_path + "maps/G2_VoxelMaxDensity_250mm_woCoordinates.root"
-# N = 10
-
-# generation_tomo = Tomography_rn(user_path)
-# generation_tomo.launch()

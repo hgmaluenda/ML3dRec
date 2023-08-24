@@ -47,14 +47,12 @@ class Sart:
         self.tomographies = []
         self.opacity = []
 
-
-
-    def launch(self,opacity,tomographies, number_iteration, learning_rate_init=750, lr_rate_multiploer=0.967441, max_coeff_divisor=1000):
+    def launch(self, opacity, tomographies, number_iteration, learning_rate_init=750, lr_rate_multiploer=0.967441, max_coeff_divisor=1000):
 
         sart = Sart_py()
-        
-        self.tomographies=tomographies
-        self.opacity=opacity
+
+        self.tomographies = tomographies
+        self.opacity = opacity
 
         sart.verbose = 1
         sart.tomographies = self.tomographies
@@ -81,8 +79,7 @@ class Sart:
         sart.read_files()
         sart.opacity_target = self.opacity
         sart.muon_flux = np.ones_like(sart.opacity_target)
-        
-        
+
         sart.iterate_b(number_iteration)
 
         D = sart.density.reshape((self.nvx, self.nvy, self.nvz), order='F')
@@ -95,13 +92,3 @@ class Sart:
         #         str(self.index)+'_Matrice_'+str(self.matrix_used), D)
 
         # display_2(D, title)
-
-# nx, ny, nz = 160, 120, 140
-# user_path = "/home/jv275250/Code_Git/ML3dRec/"
-# model_density_path = user_path + "maps/G2_VoxelMaxDensity_250mm_woCoordinates.root"
-# N = 10
-
-# generation_rn = Sart_rn(user_path)
-# generation_rn.load_opacity()
-# generation_rn.load_tomo()
-# generation_rn.launch()

@@ -140,14 +140,13 @@ out = layers.Conv3D(1, 3, padding='same', activation="relu")(up7)
 model = Model(inputs=input1, outputs=[out])
 model.summary()
 
-1/0
 #######################################################################################################################
 
 # Matrix used to show
 
 
-matrix_index = 34
-matrix_test_index = 3
+matrix_index = 1
+matrix_test_index = 1
 
 
 X = np.load(user_path+'input_nn/data_training_nn_' +
@@ -307,7 +306,7 @@ for k in range(epoch):
                          diff_mat, x, y, z, direction)
     display6.projections()
 
-    model.save("Model_U_net2")
+    model.save("Model_U_net")
 
     if k == 50:
         model.save("Model_U_net_50")

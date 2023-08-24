@@ -1,9 +1,11 @@
+from pyTomomu_Tomography import Tomography_py
 import numpy as np
 import matplotlib.pyplot as plt
 import uproot
 
+
 def display_tomo(title, opacity, muonflux, os_muonflux, distmat_red, distmat_col, distmat_ysm):
-    fig, (ax1, ax2, ax2b, ax3, ax4, ax5) = plt.subplots(1, 6, figsize=(20,5))
+    fig, (ax1, ax2, ax2b, ax3, ax4, ax5) = plt.subplots(1, 6, figsize=(20, 5))
 
     ax1.matshow(opacity)
     ax1.set_title('opacity')
@@ -32,12 +34,13 @@ def display_tomo(title, opacity, muonflux, os_muonflux, distmat_red, distmat_col
 # Load the positions and orientations
 file = open('telescope_positions_summary_you_are_using.txt')
 
-telescopes, positions, x, y, z, alpha, beta, gamma, days = [],[],[],[],[],[],[],[],[]
+telescopes, positions, x, y, z, alpha, beta, gamma, days = [
+], [], [], [], [], [], [], [], []
 
 head = True
 for line in file:
     if not head:
-        name,x_,y_,z_,alpha_, beta_, gamma_, days_ = line.split(',')
+        name, x_, y_, z_, alpha_, beta_, gamma_, days_ = line.split(',')
         tel, pos = name.split('_')
         telescopes.append(tel)
         positions.append(pos[1:])
@@ -51,16 +54,13 @@ for line in file:
     head = False
 
 
-
-
 opensky_sim_time = 100
 
 
 # Compute the tomographies
 
-from pyTomomu_Tomography import Tomography_py
 
-nvx, nvy, nvz = 160,120,140
+nvx, nvy, nvz = 160, 120, 140
 
 nv = 'nv_' + str(nvx)+'_'+str(nvy)+'_'+str(nvz)
 
@@ -72,19 +72,20 @@ for i in range(len(telescopes)):
     tel_pos = telescopes[i]+'_P'+positions[i]
     duration_days = days[i]
 
-    path = '/home/bl268739/Documents/3dNNRecons/simulations/' #'sim_'+telescopes[i]+'_P'+positions[i]+'/2_final/'
-    filename = 'sim_graphite_'+telescopes[i]+'_P'+positions[i]+'_d'+str(days[i])+'.root'
-    try :
+    # 'sim_'+telescopes[i]+'_P'+positions[i]+'/2_final/'
+    path = '/home/bl268739/Documents/3dNNRecons/simulations/'
+    filename = 'sim_graphite_'+telescopes[i] + \
+        '_P'+positions[i]+'_d'+str(days[i])+'.root'
+    try:
         data_tr = uproot.open(path+filename)['Tmeta']
         max_ts = np.array(data_tr['max_time'])
         duration_days = max_ts.sum()/60/60/24
     except:
         print('! Cannot find file or open Tmeta tree for ', tel_pos)
 
-
     print(filename)
     if duration_days > 0:
-        assert beta[i]==0, 'Not prepared for that yet'
+        assert beta[i] == 0, 'Not prepared for that yet'
 
         tomography = Tomography_py()
         tomography.input_data = path+filename
@@ -105,27 +106,33 @@ for i in range(len(telescopes)):
         tomography.geometry_simulation_days = duration_days
         tomography.geometry_tomography_days = duration_days
 
-
         tomography.opensky_simulation_days = opensky_sim_time
         tomography.opensky_tomography_days = opensky_sim_time
 
-        tomography.output_file = '/home/bl268739/Documents/3dNNRecons/tomographies/'+'graphite_'+tel_pos+'_d'+str(days[i])+'_osd'+str(tomography.opensky_tomography_days)+'_tomography_'+nv+'.root'
+        tomography.output_file = '/home/bl268739/Documents/3dNNRecons/tomographies/'+'graphite_'+tel_pos + \
+            '_d'+str(days[i])+'_osd'+str(tomography.opensky_tomography_days) + \
+            '_tomography_'+nv+'.root'
 
-        
-        tomography.input_opensky = path + 'sim_opensky_g' + str(gamma[i]) + '_d' + str(int(tomography.opensky_tomography_days)) + '.root'
+        tomography.input_opensky = path + 'sim_opensky_g' + \
+            str(gamma[i]) + '_d' + \
+            str(int(tomography.opensky_tomography_days)) + '.root'
 
-        r=tomography.run()
+        r = tomography.run()
 
-        if r==0:
+        if r == 0:
             tomographies_processed.append(str(tomography.output_file)[2:-1])
             root_file = uproot.open(tomographies_processed[-1])
-            opacity = np.array(root_file['T']['opacity'].array()).reshape((100,100))
-            muonflux = np.array(root_file['T']['muonflux'].array()).reshape((100,100))
-            os_muonflux = np.array(root_file['T']['os_muonflux'].array()).reshape((100,100))
-            distmat_red = np.array(root_file['T']['distmat_red'].array()).flatten()
-            distmat_col = np.array(root_file['T']['distmat_col'].array()).flatten()
-            distmat_ysm = np.array(root_file['T']['distmat_ysm'].array()).flatten()
-            display_tomo(tomographies_processed[-1], opacity, muonflux,os_muonflux, distmat_red, distmat_col, distmat_ysm)
-        
-
-
+            opacity = np.array(
+                root_file['T']['opacity'].array()).reshape((100, 100))
+            muonflux = np.array(
+                root_file['T']['muonflux'].array()).reshape((100, 100))
+            os_muonflux = np.array(
+                root_file['T']['os_muonflux'].array()).reshape((100, 100))
+            distmat_red = np.array(
+                root_file['T']['distmat_red'].array()).flatten()
+            distmat_col = np.array(
+                root_file['T']['distmat_col'].array()).flatten()
+            distmat_ysm = np.array(
+                root_file['T']['distmat_ysm'].array()).flatten()
+            display_tomo(tomographies_processed[-1], opacity, muonflux,
+                         os_muonflux, distmat_red, distmat_col, distmat_ysm)
