@@ -2,14 +2,15 @@ import numpy as np
 import random as rd
 import os
 from natsort import natsorted
-from Displayer import Displayer
 
 # Variables
 
 
 class Gen_density_model:
 
-    def __init__(self, user_path, N=10, nx=160, ny=120, nz=140):  # N= number of matrix created
+    """Creer un modèle en appliquant certains changements"""
+
+    def __init__(self, user_path='/home/jv275250/Code_Git/ML3dRec', N=10, nx=160, ny=120, nz=140):  # N= number of matrix created
 
         self.N = N
         self.nx, self.ny, self.nz = nx, ny, nz
@@ -100,5 +101,3 @@ class Gen_density_model:
                 index = 0
                 np.save(
                     self.user_path+'new_matrix/matrice_'+str(index)+".npy", matrix_save)
-
-

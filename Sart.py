@@ -1,10 +1,6 @@
 import numpy as np
-import os
 import matplotlib.pyplot as plt
-import random as rd
-from natsort import natsorted
 from pyTomomu_Sart import Sart_py
-from Displayer import Displayer
 
 
 def display_2(data, title):
@@ -37,6 +33,8 @@ def display_2(data, title):
 
 
 class Sart:
+    
+    """ Use opacities and position to create tomography """ 
 
     def __init__(self, user_path):
 
@@ -47,7 +45,7 @@ class Sart:
         self.tomographies = []
         self.opacity = []
 
-    def launch(self, opacity, tomographies, number_iteration, learning_rate_init=750, lr_rate_multiploer=0.967441, max_coeff_divisor=1000):
+    def launch(self, opacity, tomographies, number_iteration=200, learning_rate_init=750, lr_rate_multiploer=0.967441, max_coeff_divisor=1000):
 
         sart = Sart_py()
 

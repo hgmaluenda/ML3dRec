@@ -33,11 +33,14 @@ def display_tomo(title, opacity, muonflux, os_muonflux, distmat_red, distmat_col
 
 class Gen_tomo():
 
-    def __init__(self, path, nx, ny, nz):
+    """Prend les positions des telescopes et founit les tomographies associées aux telescopes"""
+
+    def __init__(self, path,maps_path,tomographies_path, nx=160, ny=120, nz=140):
 
         self.path = path
+        self.tomographies_path = tomographies_path
 
-        fichier = open(path+'maps/real_positions.txt', 'r')
+        fichier = open(maps_path+'/real_positions.txt', 'r')
         self.nvx, self.nvy, self.nvz = nx, ny, nz
         self.nv = 'nv_' + str(self.nvx)+'_'+str(self.nvy)+'_'+str(self.nvz)
 
@@ -106,7 +109,7 @@ class Gen_tomo():
                 tomo_rayons_3D.opensky_simulation_days = self.opensky_sim_time
                 tomo_rayons_3D.opensky_tomography_days = self.opensky_sim_time
 
-                tomo_rayons_3D.output_file = self.path+'tomographies/'+'graphite_'+tel_pos + \
+                tomo_rayons_3D.output_file = self.tomographies_path+ 'graphite_'+tel_pos + \
                     '_d'+str(self.days[i])+'_osd'+str(tomo_rayons_3D.opensky_tomography_days) + \
                     '_tomo_rayons_3D_'+self.nv+'.root'
 

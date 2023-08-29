@@ -1,6 +1,21 @@
 # ML3dRec
 
 
+The point of this algorithm is to use a root model of a building ( in this case, the G2 nuclear reactor ), dissect it into pieces that will be changed through given functions such as translations or rotations.
+This generates a large dataset to train a neural network ( U-net in our case ) to better the SART algorithm output as post-treatment.
+
+The main files of interest in this folder is create_data.py and nn_unet.py ( vision_nn is used to see matrixes ).
+create_data is the algorithm that takes a model and creates new ones
+nn_unet.py is an algorithm that trains a 3D U-net neural network  
+
+
+
+
+
+
+
+
+
 
 ## Getting started
 

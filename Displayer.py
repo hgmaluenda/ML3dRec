@@ -1,9 +1,7 @@
 import numpy as np
 import matplotlib.pyplot as plt
-from matplotlib.widgets import Slider, Button
 import imageio
 import os
-from scipy import interpolate
 
 voxel_size = 0.25
 scatter_size = 10  # was 7
@@ -12,6 +10,7 @@ alpha = 0.9
 
 
 class Displayer:
+
     def __init__(self, name, matrix, x, y, z, direction=2):
         self.voxels = matrix.flatten()  # 1D list of the voxels
         self.x = x  # 1D list of the x position of the voxels

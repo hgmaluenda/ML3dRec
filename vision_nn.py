@@ -3,20 +3,8 @@ from Displayer import *
 import numpy as np
 import matplotlib.pyplot as plt
 import os
-from natsort import natsorted
-import random
 import tensorflow as tf
-import uproot
-from keras.models import Sequential
-from keras.layers import Conv3D
-from keras.callbacks import EarlyStopping
-from sklearn.model_selection import train_test_split
 from keras.optimizers import Adam
-from keras.losses import MSE
-from keras.layers import Dense
-from keras.layers import BatchNormalization
-from tensorflow.keras import Sequential, Model, Input
-from tensorflow.keras import layers
 
 
 ##################################################################################################################################################################
@@ -63,12 +51,12 @@ model.compile(optimizer=Adam(lr=0.0001),
 
 
 mat = np.load(
-    "/home/jv275250/Code_Git/matrice_speciales/sart_h1_rl0_rc0_p27_i200_lrm1_lri750.0_lru0.967441.npy", allow_pickle=True)
+    "/home/jv275250/Code_Git/ML3dRec/input_nn/data_training_nn_2_20_.npy", allow_pickle=True)
 
 
 # If mat is from create_data
 
-X = mat[3]/10
+X = mat[1]
 
 Y = mat[0]/10
 
@@ -80,11 +68,10 @@ Y = mat[0]/10
 
 # If we use .root file
 
-# opacite = []
-# opacite.append(str("/home/jv275250/Code_Git/matrice_speciales/Kheops_VoxelDensity_2000m_woCoordinates.root"))
+# opacite = ["/home/jv275250/Code_Git/matrice_speciales/Kheops_VoxelDensity_2000m_woCoordinates.root"]
 # opa_root = uproot.open(opacite[-1])  # FIchier charge
-# extract = np.array(opa_root['Density'])  # Passage 10000 à 100 100
-# mat = extract.reshape(160, 120, 140, order='F')
+# extract = np.array(opa_root['Density']).reshape(nx, ny, nz, order='F')
+
 # X = mat/10
 # Y = mat/10
 
@@ -92,7 +79,7 @@ Y = mat[0]/10
 # Pour les opacités 
 
 plt.imshow(X.reshape(
-    (-1, 35000)).reshape((-1, 100, 100),).reshape((-1, 100)), extent=(0, 1, 0, 1*35))
+    (-1, 12000)).reshape((-1, 100, 100),).reshape((-1, 100)), extent=(0, 1, 0, 1*35))
 plt.ylabel("Tan θ (rad)")
 plt.xlabel("Tan Φ (rad)")
 C = plt.colorbar()

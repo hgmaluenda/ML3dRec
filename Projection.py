@@ -8,19 +8,23 @@ import numpy as np
 
 
 class Projection:
+    
+    
+    """ Use a model density and telescopes to calculate opacities """ 
 
-    def __init__(self, user_path, nx, ny, nz):
+    def __init__(self, user_path,tomographies_path, nx=160, ny=120, nz=140):
 
         self.path_min = user_path
         self.nvx, self.nvy, self.nvz = nx, ny, nz
         self.nv_xyz_desc = 'nv_'+str(self.nvx) + \
             '_'+str(self.nvy)+'_'+str(self.nvz)
+        self.tomographies_path = tomographies_path
 
     def load_tomo(self, lim_tomography, liste_tomo):
 
         tomographies = []
 
-        tomo_folder = self.path_min+'tomographies/'
+        tomo_folder = self.tomographies_path
         liste_folder = os.listdir(tomo_folder)
         rd.shuffle(liste_folder)
         for file in liste_folder:

@@ -1,25 +1,30 @@
 import numpy as np
 import uproot
 import os
-from scipy.ndimage import rotate as scipy_rotate
 
 
 # Parameters
 
 
 class Gen_components:
-    def __init__(self, user_path, nvx, nvy, nvz, chemin_modele):
+
+    """
+    Prend un modèle original et decoupe le modèle en pièces. Une pièce est un element de même densité et relié physiquement aux points de la matrice
+    """
+
+    def __init__(self, user_path,parts_path,component_path,densities_path,nvx=160, nvy=120, nvz=140, chemin_modele="/home/jv275250/Code_Git/ML3dRec/maps/G2_VoxelMaxDensity_250mm_woCoordinates.root"):
 
         self.user_path = user_path
+        self.model_path = chemin_modele
+        self.parts_path = parts_path
+        self.densities_path = densities_path 
+        self.component_path = component_path
 
-        og_file = chemin_modele  # a modifier pour le 50mm.
-        opacite = []
-        opacite.append(str(og_file))
+        opacite = [str(chemin_modele)] # a modifier pour le 50mm.
         opa_root = uproot.open(opacite[-1])  # FIchier charge
-        extract = np.array(opa_root['Density'])  # Passage 10000 à 100 100
-        matrice = extract.reshape(nvx, nvy, nvz, order='F')
+        extract = np.array(opa_root['Density']) .reshape(nvx, nvy, nvz, order='F') 
 
-        self.matrix_main = matrice
+        self.matrix_main = extract
 
     def separation_matrice_element(self):
 
@@ -31,14 +36,14 @@ class Gen_components:
             temp_matrix = np.copy(self.matrix_main)
             # 1.20479e-03 # 0 ou la densite de l'air, peu importe
             temp_matrix[self.matrix_main != densite[k]] = 0
-            # matrice_temp[matrice == densite[k]] = densepsite[k]
+            # matrice_temp[matrice == densite[k]] = densite[k]
             temp_matrix[self.matrix_main == densite[k]] = 1
             separated_matrix.append(temp_matrix)
 
             np.save(
-                self.user_path+"elements_separes/matrice_element_"+str(k), temp_matrix)
+                self.parts_path+"matrice_element_"+str(k), temp_matrix)
             file = open(
-                self.user_path+'densite_element/densite_element_'+str(k)+".txt", 'w')
+                self.densities_path+'densite_element_'+str(k)+".txt", 'w')
             file.write(str(densite[k]))
             file.close()
 
@@ -110,8 +115,7 @@ class Gen_components:
                                 for coord in island:
                                     xx, yy, zz = coord
                                     matrice_ile[xx][yy][zz] = matrice_elem[xx][yy][zz]
-
-                                np.save(self.user_path + "composant_separes/" +
+                                np.save(self.component_path + 
                                         str(files.split(".")[0]) + "_composant_" + str(island_index), matrice_ile)
 
 
