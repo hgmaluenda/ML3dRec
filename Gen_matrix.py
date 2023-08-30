@@ -298,20 +298,24 @@ class Gen_new_matrix:
         mmm = np.zeros((self.nx, self.ny, self.nz))
 
         for k in range(lengh):
+            
+            
+            if len(liste_composant_[k]) > 30 :
+                
+                if (int(liste_composant_[int(k)].split("_")[2])) != 0:
 
-            if (int(liste_composant_[int(k)].split("_")[2])) != 0:
+                    matrice_to_modify = np.load(
+                        component_path+liste_composant_[int(k)])
 
-                matrice_to_modify = np.load(
-                    component_path+liste_composant_[int(k)])
+                    for i in range(len(generate_function)):
+                        matrice_to_modify = generate_function[i](
+                            matrice_to_modify, generate_args)
 
-                for i in range(len(generate_function)):
-                    matrice_to_modify = generate_function[i](
-                        matrice_to_modify, generate_args)
+                    matrix_to_fill = matrix_to_fill + matrice_to_modify
+                    #     (matrix_to_fill == False)*(matrice_to_modify)
 
-                matrix_to_fill = matrix_to_fill + matrice_to_modify
-                #     (matrix_to_fill == False)*(matrice_to_modify)
-
-                mmm = mmm + (matrice_to_modify > 0.00120479)
+                    mmm = mmm + (matrice_to_modify > 0.00120479)
+            
 
         for f in range(len(post_function)):
             matrix_to_fill = post_function[f](matrix_to_fill, generate_args)
