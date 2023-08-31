@@ -1,11 +1,7 @@
-from tensorflow.compat.v1 import InteractiveSession
-from tensorflow.compat.v1 import ConfigProto
 from Displayer import Displayer
 import numpy as np
 import matplotlib.pyplot as plt
 import os
-from natsort import natsorted
-import random
 import tensorflow as tf
 from keras.models import Sequential
 from keras.layers import Conv3D
@@ -13,18 +9,8 @@ from keras.callbacks import EarlyStopping
 from sklearn.model_selection import train_test_split
 from keras.optimizers import Adam
 from keras.losses import MSE
-from keras.layers import Dense
-from keras.layers import BatchNormalization
 from tensorflow.keras import Sequential, Model, Input
 from tensorflow.keras import layers
-
-
-########################################################################################################################
-
-plt.switch_backend('agg')
-# os.environ["CUDA_VISIBLE_DEVICES"] = "-1"
-gpus = tf.config.experimental.list_physical_devices('GPU')
-tf.config.experimental.set_memory_growth(gpus[0], True)
 
 
 ########################################################################################################################
@@ -135,6 +121,7 @@ bas = blocConv(drop2, 128)
 
 up6 = upgrade(bas, bloc2, 64)
 up7 = upgrade(up6, bloc1, 16)
+
 out = layers.Conv3D(1, 3, padding='same', activation="relu")(up7)
 
 model = Model(inputs=input1, outputs=[out])

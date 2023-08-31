@@ -12,17 +12,18 @@ class Gen_components:
     Prend un modèle original et decoupe le modèle en pièces. Une pièce est un element de même densité et relié physiquement aux points de la matrice
     """
 
-    def __init__(self, user_path,parts_path,component_path,densities_path,nvx=160, nvy=120, nvz=140, chemin_modele="/home/jv275250/Code_Git/ML3dRec/maps/G2_VoxelMaxDensity_250mm_woCoordinates.root"):
+    def __init__(self, user_path, parts_path, component_path, densities_path, nvx=160, nvy=120, nvz=140, chemin_modele="/home/jv275250/Code_Git/ML3dRec/maps/G2_VoxelMaxDensity_250mm_woCoordinates.root"):
 
         self.user_path = user_path
         self.model_path = chemin_modele
         self.parts_path = parts_path
-        self.densities_path = densities_path 
+        self.densities_path = densities_path
         self.component_path = component_path
 
-        opacite = [str(chemin_modele)] # a modifier pour le 50mm.
+        opacite = [str(chemin_modele)]  # a modifier pour le 50mm.
         opa_root = uproot.open(opacite[-1])  # FIchier charge
-        extract = np.array(opa_root['Density']) .reshape(nvx, nvy, nvz, order='F') 
+        extract = np.array(opa_root['Density']) .reshape(
+            nvx, nvy, nvz, order='F')
 
         self.matrix_main = extract
 
@@ -115,7 +116,7 @@ class Gen_components:
                                 for coord in island:
                                     xx, yy, zz = coord
                                     matrice_ile[xx][yy][zz] = matrice_elem[xx][yy][zz]
-                                np.save(self.component_path + 
+                                np.save(self.component_path +
                                         str(files.split(".")[0]) + "_composant_" + str(island_index), matrice_ile)
 
 

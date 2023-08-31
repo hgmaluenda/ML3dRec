@@ -40,7 +40,7 @@ direction = 2
 
 
 model = tf.keras.models.load_model(
-    user_path+"Model_U_net_BL_trained_overnight")
+    user_path+"Model_U_netBL")
 model.summary()
 model.compile(optimizer=Adam(lr=0.0001),
               )
@@ -51,12 +51,12 @@ model.compile(optimizer=Adam(lr=0.0001),
 
 
 mat = np.load(
-    "/home/jv275250/Code_Git/ML3dRec/input_nn/data_training_nn_2_20_.npy", allow_pickle=True)
+    "/home/jv275250/Code_Git/ML3dRec/input_nn/data_training_nn_2_2_.npy", allow_pickle=True)
 
 
 # If mat is from create_data
 
-X = mat[1]
+X = mat[3]/10
 
 Y = mat[0]/10
 

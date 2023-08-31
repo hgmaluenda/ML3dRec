@@ -58,9 +58,9 @@ class Gen_density_model:
         N = self.N
 
         path_mat = self.user_path+'composant_separes/'
-        list_for_index = os.listdir(self.user_path+'new_matrix/')
-        if len(list_for_index) != 0:
-            index = int(natsorted(list_for_index)
+        list_index = os.listdir(self.user_path+'new_matrix/')
+        if len(list_index) != 0:
+            index = int(natsorted(list_index)
                         [-1].split("_")[1].split(".")[0])
         else:
             index = 0
@@ -90,9 +90,9 @@ class Gen_density_model:
             matrix_save[matrix_save == 0] = 0.00120479
             self.matrice = matrix_save
 
-            list_for_index = os.listdir(self.user_path+'new_matrix/')
-            if len(list_for_index) != 0:
-                index = int(natsorted(list_for_index)
+            list_index = os.listdir(self.user_path+'new_matrix/')
+            if len(list_index) != 0:
+                index = int(natsorted(list_index)
                             [-1].split("_")[1].split(".")[0])
                 np.save(
                     self.user_path+'new_matrix/matrice_'+str(index+1)+".npy", matrix_save)

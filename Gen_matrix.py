@@ -283,12 +283,12 @@ class Gen_new_matrix:
     def generate_tomographies(self):
 
         generation_tomo_rn = Gen_tomo(
-            self.user_path,self.maps_path,self.tomographies_path ,self.nx, self.ny, self.nz)
+            self.user_path, self.maps_path, self.tomographies_path, self.nx, self.ny, self.nz)
         generation_tomo_rn.launch()
 
     def generate_new_density_model(self, generate_function, generate_args, post_function):
 
-        component_path= self.component_path
+        component_path = self.component_path
 
         liste_composant_ = (os.listdir(component_path))
         rd.shuffle(liste_composant_)
@@ -298,10 +298,9 @@ class Gen_new_matrix:
         mmm = np.zeros((self.nx, self.ny, self.nz))
 
         for k in range(lengh):
-            
-            
-            if len(liste_composant_[k]) > 30 :
-                
+
+            if len(liste_composant_[k]) > 30:
+
                 if (int(liste_composant_[int(k)].split("_")[2])) != 0:
 
                     matrice_to_modify = np.load(
@@ -315,7 +314,6 @@ class Gen_new_matrix:
                     #     (matrix_to_fill == False)*(matrice_to_modify)
 
                     mmm = mmm + (matrice_to_modify > 0.00120479)
-            
 
         for f in range(len(post_function)):
             matrix_to_fill = post_function[f](matrix_to_fill, generate_args)
@@ -325,10 +323,12 @@ class Gen_new_matrix:
 
         self.new_density_matrix = matrix_to_fill
 
+        return self.new_density_matrix
+
     def projection(self, new_density_matrix, number_tomo):
 
         projection = Projection(
-            self.user_path,self.tomographies_path, self.nx, self.ny, self.nz)
+            self.user_path, self.tomographies_path, self.nx, self.ny, self.nz)
         projection.load_map(new_density_matrix)
         projection.load_tomo(number_tomo, self.liste_tomo)
 
@@ -339,6 +339,8 @@ class Gen_new_matrix:
             self.tomographies_used, self.model_density_project)
 
         self.opacity_used_by_sart = projection.opacity_projected
+        
+        return self.opacity_used_by_sart,self.tomographies_used
 
     def generate_output_sart(self, opacity, tomographies, number_iteration=200, learning_rate_init=750,
                              lr_rate_multiploer=0.967441, max_coeff_divisor=1000):
@@ -348,10 +350,12 @@ class Gen_new_matrix:
             opacity, tomographies, number_iteration, learning_rate_init, lr_rate_multiploer, max_coeff_divisor)
         # Creation de la matrice
 
-    def save_data(self, name_file):
+        return self.density_map_sart
+
+    def save_data(self,density_matrix, name_file):
 
         file_to_save = np.array(
-            (self.new_density_matrix, self.opacity_used_by_sart, self.tomographies_used, self.density_map_sart))
+            (density_matrix, self.opacity_used_by_sart, self.tomographies_used, self.density_map_sart))
         nb_element = len(os.listdir(self.output_path))
         np.save(self.output_path + name_file +
                 str(nb_element)+"_.npy", file_to_save)
